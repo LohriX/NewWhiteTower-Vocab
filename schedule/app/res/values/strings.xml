@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">计划表</string>
+    <string name="widget_memo_name">计划表 · 备忘</string>
+    <string name="widget_daily_name">计划表 · 日课与奖励</string>
+    <string name="widget_memo_desc">最新备忘</string>
+    <string name="widget_daily_desc">今日日课与奖励余额</string>
+    <color name="ic_bg">#FDFCF9</color>
+    <color name="w_paper">#FDFCF9</color>
+    <color name="w_ink">#1B1916</color>
+    <color name="w_ink2">#3C3831</color>
+    <color name="w_muted">#8B8477</color>
+    <color name="w_red">#B32B21</color>
+    <color name="w_line">#E8E2D7</color>
+</resources>
