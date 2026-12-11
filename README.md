@@ -5,7 +5,7 @@
 **完成今日目标，计划表自动加星币**（每天一次）。计划表在另一个仓库：
 [NewWhiteTower-plan](https://github.com/LohriX/NewWhiteTower-plan) —— 两个仓库各自独立更新。
 
-- 包名 `com.dsh.vocab` · versionName 1.2 · minSdk 24 / target 34
+- 包名 `com.dsh.vocab` · versionName 1.2.1 · minSdk 24 / target 34
 - 产物：[vocab/Vocab.apk](vocab/Vocab.apk)（约 1.0 MB，含三本内置词书）+ [vocab/vocab.html](vocab/vocab.html)
 - 无第三方库、无网络权限、不打包音频（用系统 TTS）
 

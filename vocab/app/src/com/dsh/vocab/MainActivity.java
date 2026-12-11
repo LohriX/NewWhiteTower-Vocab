@@ -184,23 +184,58 @@ public class MainActivity extends Activity {
         });
     }
 
-    /** 读 assets 里的内置词书（网页版没有这个接口，走 fetch / 手动选文件）。 */
-    @JavascriptInterface
-    public String readAsset(String path) {
+    private String assetPath = null;
+    private String assetText = null;
+
+    /** 把 assets 里的文件整个读进内存（同一路径只读一次）。 */
+    private synchronized String loadAsset(String path) {
+        if (assetText != null && path.equals(assetPath)) {
+            return assetText;
+        }
         try {
             InputStream is = getAssets().open(path);
-            BufferedReader br = new BufferedReader(new InputStreamReader(is, "UTF-8"));
-            StringBuilder sb = new StringBuilder();
-            char[] buf = new char[8192];
+            java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[16384];
             int n;
-            while ((n = br.read(buf)) > 0) {
-                sb.append(buf, 0, n);
+            while ((n = is.read(buf)) > 0) {
+                bos.write(buf, 0, n);
             }
-            br.close();
-            return sb.toString();
+            is.close();
+            String s = new String(bos.toByteArray(), "UTF-8");
+            assetPath = path;
+            assetText = s;
+            return s;
         } catch (Exception e) {
             return null;
         }
+    }
+
+    /**
+     * 读 assets 里的内置词书。
+     * 词书有 50 万字节上下，整串经 JS 桥一次传回去不可靠，所以页面走
+     * assetLength + assetPart 分段取；这个方法留给小文件/兼容用。
+     */
+    @JavascriptInterface
+    public String readAsset(String path) {
+        return loadAsset(path);
+    }
+
+    /** 内置文件的字符数；-1 表示读不到。 */
+    @JavascriptInterface
+    public int assetLength(String path) {
+        String s = loadAsset(path);
+        return s == null ? -1 : s.length();
+    }
+
+    /** 分段取：从 start 起取 count 个字符。 */
+    @JavascriptInterface
+    public String assetPart(String path, int start, int count) {
+        String s = loadAsset(path);
+        if (s == null || count <= 0 || start < 0 || start >= s.length()) {
+            return "";
+        }
+        int end = Math.min(s.length(), start + count);
+        return s.substring(start, end);
     }
 
     /** 选文件：CSV 词书或 JSON 备份，交给页面自己判断。 */

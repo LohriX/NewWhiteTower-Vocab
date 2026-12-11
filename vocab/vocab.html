@@ -1129,6 +1129,23 @@ function renderBuiltin(){
   box.innerHTML = html;
 }
 
+/* Android 端：词书一次性传太大（50 万字节）JS 桥不可靠，分 6 万字符一段取 */
+function readBuiltinText(path, onErr){
+  var len = -1;
+  try{ len = AndroidBackup.assetLength(path); }catch(e){ len = -2; }
+  if(len === -1){ if(onErr){ onErr('词书文件缺失：' + path); } return null; }
+  if(len <= 0){ if(onErr){ onErr('读取失败（len=' + len + '）'); } return null; }
+  var chunk = 60000, off = 0, parts = [];
+  while(off < len){
+    var seg = '';
+    try{ seg = AndroidBackup.assetPart(path, off, chunk) || ''; }catch(e){ seg = ''; }
+    if(!seg){ if(onErr){ onErr('读取中断（' + off + '/' + len + '）'); } return null; }
+    parts.push(seg);
+    off += seg.length;
+  }
+  return parts.join('');
+}
+
 function importBuiltin(file){
   var bk = null;
   for(var i = 0; i < BUILTIN_BOOKS.length; i++){ if(BUILTIN_BOOKS[i].file === file){ bk = BUILTIN_BOOKS[i]; } }
@@ -1137,11 +1154,11 @@ function importBuiltin(file){
     if(S.books[j].name === bk.name){ toast('《' + bk.name + '》已经在词书里了'); return; }
   }
   var path = 'wordbooks/' + file;
-  var text = null;
-  if(window.AndroidBackup && AndroidBackup.readAsset){
-    try{ text = AndroidBackup.readAsset(path); }catch(e){ text = null; }
+  if(window.AndroidBackup && AndroidBackup.assetLength){
+    var errMsg = '';
+    var text = readBuiltinText(path, function(m){ errMsg = m; });
     if(text){ importBookFromText(bk.name + '.csv', text); }
-    else { toast('读取内置词书失败'); }
+    else { toast(errMsg || '读取内置词书失败'); }
     return;
   }
   if(window.fetch){
