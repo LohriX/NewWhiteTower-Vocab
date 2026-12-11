@@ -198,7 +198,7 @@ public class MainActivity extends Activity {
             public void run() {
                 InputStream is = null;
                 try {
-                    is = getAssets().open(path);
+                    is = openAssetStream(path);
                     BufferedReader br = new BufferedReader(new InputStreamReader(is, "UTF-8"));
                     char[] buf = new char[4096];
                     StringBuilder chunk = new StringBuilder();
@@ -217,21 +217,79 @@ public class MainActivity extends Activity {
                     callJs("window.__builtinDone(" + JSONObject.quote(cid) + ",true,"
                             + JSONObject.quote(String.valueOf(total)) + ")");
                 } catch (Exception e) {
-                    String extra;
-                    try {
-                        String[] fs = getAssets().list("wordbooks");
-                        extra = "wordbooks=" + (fs == null ? "null" : java.util.Arrays.toString(fs));
-                    } catch (Exception e2) {
-                        extra = "list 也读不到";
-                    }
+                    callJs("window.__builtinDiag(" + JSONObject.quote(cid) + ","
+                            + JSONObject.quote(assetDiag()) + ")");
                     callJs("window.__builtinDone(" + JSONObject.quote(cid) + ",false,"
-                            + JSONObject.quote(e.getClass().getSimpleName() + ": " + e.getMessage()
-                            + " | " + extra) + ")");
+                            + JSONObject.quote(e.getClass().getSimpleName() + ": " + e.getMessage()) + ")");
                 } finally {
                     try { if (is != null) is.close(); } catch (Exception ignored) { }
                 }
             }
         }).start();
+    }
+
+    /**
+     * 先走 AssetManager；读不到就直接用 ZipFile 从 APK 里取。
+     * （真机上出现过 assets.open 找不到、list 返回空、但 APK 里明明有文件的情况。）
+     */
+    private InputStream openAssetStream(String path) throws Exception {
+        try {
+            return getAssets().open(path);
+        } catch (Exception e1) {
+            java.util.zip.ZipFile zf = new java.util.zip.ZipFile(getApplicationInfo().sourceDir);
+            java.util.zip.ZipEntry ze = zf.getEntry("assets/" + path);
+            if (ze == null) {
+                zf.close();
+                throw e1;
+            }
+            final java.util.zip.ZipFile f = zf;
+            InputStream inner = zf.getInputStream(ze);
+            return new java.io.FilterInputStream(inner) {
+                @Override
+                public void close() throws java.io.IOException {
+                    try {
+                        super.close();
+                    } finally {
+                        f.close();
+                    }
+                }
+            };
+        }
+    }
+
+    /** 出错时给页面看的诊断信息。 */
+    private String assetDiag() {
+        StringBuilder sb = new StringBuilder();
+        try {
+            String[] root = getAssets().list("");
+            sb.append("assets 根=").append(java.util.Arrays.toString(root));
+        } catch (Exception e) {
+            sb.append("assets 根=?:").append(e.getClass().getSimpleName());
+        }
+        try {
+            sb.append(" | wordbooks 目录=").append(java.util.Arrays.toString(getAssets().list("wordbooks")));
+        } catch (Exception e) {
+            sb.append(" | wordbooks 目录=?:").append(e.getClass().getSimpleName());
+        }
+        try {
+            java.util.zip.ZipFile zf = new java.util.zip.ZipFile(getApplicationInfo().sourceDir);
+            java.util.Enumeration<? extends java.util.zip.ZipEntry> en = zf.entries();
+            StringBuilder t = new StringBuilder();
+            int n = 0;
+            while (en.hasMoreElements() && n < 20) {
+                String nm = en.nextElement().getName();
+                if (nm.startsWith("assets/")) {
+                    t.append(nm).append('\n');
+                    n++;
+                }
+            }
+            zf.close();
+            sb.append(" | APK 里的 assets：").append(t.toString());
+        } catch (Exception e) {
+            sb.append(" | APK 读取失败：").append(e.getClass().getSimpleName());
+        }
+        sb.append(" | APK=").append(getApplicationInfo().sourceDir);
+        return sb.toString();
     }
 
     private void pushChunk(final String cid, final String s) {

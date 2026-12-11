@@ -291,6 +291,11 @@ body::before{
 }
 .sheet-item:active{color:var(--red);}
 .sheet-item .cur{margin-left:auto; color:var(--red); font-size:11px; letter-spacing:.1em;}
+.diag{
+  font-family:monospace; font-size:11px; line-height:1.7; color:var(--ink-2);
+  background:#fff; border:1px solid var(--line); padding:9px 10px; margin-bottom:12px;
+  max-height:48vh; overflow:auto; word-break:break-all; white-space:pre-wrap;
+}
 .panel input[type=text]{
   width:100%; border:1px solid var(--line-2); background:#fff; color:var(--ink);
   font-family:var(--sans); font-size:14px; padding:8px 10px; margin-bottom:14px;
@@ -579,6 +584,17 @@ body::before{
     <div class="sheet-list" id="sheetList"></div>
     <div class="mask-acts">
       <button class="btn" id="sheetNo">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 弹层：读取诊断 ============ -->
+<div class="mask" id="diagBox" hidden>
+  <div class="panel">
+    <p>内置词书读取诊断</p>
+    <div class="diag" id="diagText"></div>
+    <div class="mask-acts">
+      <button class="btn" id="diagClose">关闭</button>
     </div>
   </div>
 </div>
@@ -1136,6 +1152,9 @@ window.__builtinChunk = function(cid, seg){
   var job = builtinWait[cid];
   if(job && typeof seg === 'string'){ job.parts.push(seg); }
 };
+window.__builtinDiag = function(cid, text){
+  showDiag(text || '（没有更多信息）');
+};
 window.__builtinDone = function(cid, ok, info){
   var job = builtinWait[cid];
   if(!job){ return; }
@@ -1148,6 +1167,14 @@ window.__builtinDone = function(cid, ok, info){
   if(!text){ toast('读取内置词书失败：内容为空'); return; }
   importBookFromText(job.name + '.csv', text);
 };
+
+function showDiag(text){
+  var box = document.getElementById('diagBox');
+  var el = document.getElementById('diagText');
+  if(!box || !el){ toast(String(text).slice(0, 80)); return; }
+  el.textContent = text;
+  box.hidden = false;
+}
 
 function importBuiltin(file){
   var bk = null;
@@ -1501,7 +1528,7 @@ function renderSet(){
     '◆' + rw + ' · 新 ' + S.settings.dailyNew + ' / 复 ' + S.settings.dailyReview + ' ›';
   var vt = document.getElementById('verText');
   if(vt){
-    var v = '1.2.2';
+    var v = '1.2.3';
     try{ if(window.AndroidBackup && AndroidBackup.version){ v = AndroidBackup.version(); } }catch(e){}
     vt.textContent = v;
   }
@@ -1978,6 +2005,12 @@ document.getElementById('sheetList').addEventListener('click', function(e){
 document.getElementById('sheetNo').addEventListener('click', closeSheet);
 document.getElementById('sheet').addEventListener('click', function(e){ if(e.target === this){ closeSheet(); } });
 
+document.getElementById('diagClose').addEventListener('click', function(){
+  document.getElementById('diagBox').hidden = true;
+});
+document.getElementById('diagBox').addEventListener('click', function(e){
+  if(e.target === this){ this.hidden = true; }
+});
 document.getElementById('promptNo').addEventListener('click', closePrompt);
 document.getElementById('promptYes').addEventListener('click', function(){
   var v = document.getElementById('promptInput').value;

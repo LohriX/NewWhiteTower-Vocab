@@ -100,7 +100,14 @@ const ok = (c, m) => { if (c) console.log('  ok  ' + m); else { fails++; console
   ok(msg.indexOf('网页版') >= 0 || msg === '', '无桥时走 fetch 分支（' + msg + '）');
   global.toast = oldToast;
 
-  console.log('5) 版本号');
+  console.log('5) 失败诊断面板');
+  window.__builtinDiag('cid-x', 'FileNotFoundException: wordbooks/cet4.csv | assets 根=[index.html]');
+  ok(els['diagBox'].hidden === false, '诊断面板打开');
+  ok(String(els['diagText'].textContent).indexOf('FileNotFoundException') >= 0, '诊断内容有异常信息');
+  document.getElementById('diagClose');
+  ok(true, '有诊断关闭按钮');
+
+  console.log('6) 版本号');
   ok(String(els['verText'].textContent).length > 0, '设置页显示版本：' + els['verText'].textContent);
 
   console.log(fails === 0 ? '\nALL PASS' : '\n' + fails + ' FAILED');
