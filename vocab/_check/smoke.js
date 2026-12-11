@@ -25,6 +25,9 @@ global.document = {
   addEventListener(){}
 };
 global.window = global;
+global.addEventListener = function(){};
+global.history = { pushState(){}, back(){} };
+global.location = { hash: '' };
 const store = {};
 global.localStorage = {
   getItem(k){ return store[k] === undefined ? null : store[k]; },

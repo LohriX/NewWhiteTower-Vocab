@@ -1460,13 +1460,27 @@ function renderGoal(){
   }
 }
 
+var goalOpen = false;
+
 function openGoal(){
   renderGoal();
   document.getElementById('goalPage').hidden = false;
+  goalOpen = true;
+  try{ history.pushState({ g: 1 }, '', '#goal'); }catch(e){}
 }
 function closeGoal(){
   document.getElementById('goalPage').hidden = true;
+  if(goalOpen){
+    try{ if(location.hash === '#goal'){ history.back(); } }catch(e){}
+  }
+  goalOpen = false;
 }
+window.addEventListener('popstate', function(){
+  if(goalOpen){
+    goalOpen = false;
+    document.getElementById('goalPage').hidden = true;
+  }
+});
 
 function applyGoalSettings(rebuild){
   save();
