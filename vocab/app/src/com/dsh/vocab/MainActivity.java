@@ -184,139 +184,78 @@ public class MainActivity extends Activity {
         });
     }
 
-    private String assetPath = null;
-    private String assetText = null;
-
-    /** 把 assets 里的文件整个读进内存（同一路径只读一次）。 */
-    private synchronized String loadAsset(String path) {
-        if (assetText != null && path.equals(assetPath)) {
-            return assetText;
-        }
-        try {
-            InputStream is = getAssets().open(path);
-            java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
-            byte[] buf = new byte[16384];
-            int n;
-            while ((n = is.read(buf)) > 0) {
-                bos.write(buf, 0, n);
-            }
-            is.close();
-            String s = new String(bos.toByteArray(), "UTF-8");
-            assetPath = path;
-            assetText = s;
-            return s;
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
     /**
-     * 读 assets 里的内置词书。
-     * 词书有 50 万字节上下，整串经 JS 桥一次传回去不可靠，所以页面走
-     * assetLength + assetPart 分段取；这个方法留给小文件/兼容用。
+     * 内置词书：整本 40~80 万字符，经 JS 桥「返回」给页面在安卓上不可靠
+     * （返回值会被丢掉）。改成由 Java 主动分块 push 给页面：
+     *   window.__builtinChunk(cid, s)  每块 8000 字符
+     *   window.__builtinDone(cid, ok, info)
+     * 页面先登记 cid，再调用 loadBuiltin，不依赖任何返回值。
      */
     @JavascriptInterface
-    public String readAsset(String path) {
-        return loadAsset(path);
+    public void loadBuiltin(final String path, final String cid) {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                InputStream is = null;
+                try {
+                    is = getAssets().open(path);
+                    BufferedReader br = new BufferedReader(new InputStreamReader(is, "UTF-8"));
+                    char[] buf = new char[4096];
+                    StringBuilder chunk = new StringBuilder();
+                    int n, total = 0;
+                    while ((n = br.read(buf)) > 0) {
+                        chunk.append(buf, 0, n);
+                        total += n;
+                        if (chunk.length() >= 8000) {
+                            pushChunk(cid, chunk.toString());
+                            chunk.setLength(0);
+                        }
+                    }
+                    if (chunk.length() > 0) {
+                        pushChunk(cid, chunk.toString());
+                    }
+                    callJs("window.__builtinDone(" + JSONObject.quote(cid) + ",true,"
+                            + JSONObject.quote(String.valueOf(total)) + ")");
+                } catch (Exception e) {
+                    String extra;
+                    try {
+                        String[] fs = getAssets().list("wordbooks");
+                        extra = "wordbooks=" + (fs == null ? "null" : java.util.Arrays.toString(fs));
+                    } catch (Exception e2) {
+                        extra = "list 也读不到";
+                    }
+                    callJs("window.__builtinDone(" + JSONObject.quote(cid) + ",false,"
+                            + JSONObject.quote(e.getClass().getSimpleName() + ": " + e.getMessage()
+                            + " | " + extra) + ")");
+                } finally {
+                    try { if (is != null) is.close(); } catch (Exception ignored) { }
+                }
+            }
+        }).start();
     }
 
-    /** 内置文件的字符数；-1 表示读不到。 */
-    @JavascriptInterface
-    public int assetLength(String path) {
-        String s = loadAsset(path);
-        return s == null ? -1 : s.length();
+    private void pushChunk(final String cid, final String s) {
+        callJs("window.__builtinChunk(" + JSONObject.quote(cid) + "," + JSONObject.quote(s) + ")");
     }
 
-    /** 分段取：从 start 起取 count 个字符。 */
-    @JavascriptInterface
-    public String assetPart(String path, int start, int count) {
-        String s = loadAsset(path);
-        if (s == null || count <= 0 || start < 0 || start >= s.length()) {
-            return "";
-        }
-        int end = Math.min(s.length(), start + count);
-        return s.substring(start, end);
-    }
-
-    /** 选文件：CSV 词书或 JSON 备份，交给页面自己判断。 */
-    @JavascriptInterface
-    public void openFile() {
+    private void callJs(final String js) {
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                try {
-                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                    i.addCategory(Intent.CATEGORY_OPENABLE);
-                    i.setType("*/*");
-                    startActivityForResult(i, REQ_OPEN);
-                } catch (Exception e) {
-                    toast("无法打开文件选择器");
+                if (webView != null) {
+                    webView.evaluateJavascript(js, null);
                 }
             }
         });
     }
 
-    private String displayName(Uri uri) {
-        String name = null;
+    /** 给页面显示用。 */
+    @JavascriptInterface
+    public String version() {
         try {
-            ContentResolver cr = getContentResolver();
-            Cursor c = cr.query(uri, null, null, null, null);
-            if (c != null) {
-                int idx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME);
-                if (idx >= 0 && c.moveToFirst()) {
-                    name = c.getString(idx);
-                }
-                c.close();
-            }
-        } catch (Exception ignored) {
-        }
-        if (name == null) {
-            name = uri.getLastPathSegment();
-        }
-        return name == null ? "未命名" : name;
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (resultCode != RESULT_OK || data == null || data.getData() == null) {
-            return;
-        }
-        Uri uri = data.getData();
-        if (requestCode == REQ_SAVE) {
-            try {
-                OutputStream os = getContentResolver().openOutputStream(uri);
-                os.write((pendingJson == null ? "" : pendingJson).getBytes("UTF-8"));
-                os.close();
-                toast("备份已保存");
-            } catch (Exception e) {
-                toast("保存失败");
-            }
-        } else if (requestCode == REQ_OPEN) {
-            try {
-                String name = displayName(uri);
-                InputStream is = getContentResolver().openInputStream(uri);
-                BufferedReader br = new BufferedReader(new InputStreamReader(is, "UTF-8"));
-                StringBuilder sb = new StringBuilder();
-                String line;
-                while ((line = br.readLine()) != null) {
-                    sb.append(line).append('\n');
-                }
-                br.close();
-                final String content = sb.toString();
-                final String fname = name;
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        webView.evaluateJavascript(
-                                "window.__onFileText&&window.__onFileText("
-                                        + JSONObject.quote(fname) + "," + JSONObject.quote(content) + ")",
-                                null);
-                    }
-                });
-            } catch (Exception e) {
-                toast("读取失败");
-            }
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "?";
         }
     }
 

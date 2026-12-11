@@ -441,7 +441,7 @@ body::before{
         </div>
         <ul class="list" id="wrongList" style="border-top:1px solid var(--line)"></ul>
         <div class="empty" id="wrongEmpty" hidden>
-          <b>错词本是空的。</b><br>点「不认识」的单词会收进这里。
+          <b>错词本是空的。</b><br>点「不认识」的单词会收进这里；<br>也可以用上面的「+ 新建文件夹」先把它们分好类。
         </div>
       </div>
       <div class="tiny" id="wrongHint">点开一个词可以看释义并单独重学；答对即从错词本移出。</div>
@@ -516,7 +516,7 @@ body::before{
         <div class="tiny" id="storageTip"></div>
       </div>
       <div class="tiny" style="margin-top:22px">
-        白塔单词 · 1.2 · 完成今日目标，计划表加星币（每天一次）<br>
+        白塔单词 · <span id="verText">—</span> · 完成今日目标，计划表加星币（每天一次）<br>
         奖励多少、每天背多少，在「今日目标与奖励」里调；复习是固定的：新词第二天复习一次，整本过完一轮再从头开始。
       </div>
     </section>
@@ -1129,22 +1129,25 @@ function renderBuiltin(){
   box.innerHTML = html;
 }
 
-/* Android 端：词书一次性传太大（50 万字节）JS 桥不可靠，分 6 万字符一段取 */
-function readBuiltinText(path, onErr){
-  var len = -1;
-  try{ len = AndroidBackup.assetLength(path); }catch(e){ len = -2; }
-  if(len === -1){ if(onErr){ onErr('词书文件缺失：' + path); } return null; }
-  if(len <= 0){ if(onErr){ onErr('读取失败（len=' + len + '）'); } return null; }
-  var chunk = 60000, off = 0, parts = [];
-  while(off < len){
-    var seg = '';
-    try{ seg = AndroidBackup.assetPart(path, off, chunk) || ''; }catch(e){ seg = ''; }
-    if(!seg){ if(onErr){ onErr('读取中断（' + off + '/' + len + '）'); } return null; }
-    parts.push(seg);
-    off += seg.length;
+/* 内置词书：Java 主动分块 push 给页面（不依赖 JS 桥的返回值） */
+var builtinWait = {};
+
+window.__builtinChunk = function(cid, seg){
+  var job = builtinWait[cid];
+  if(job && typeof seg === 'string'){ job.parts.push(seg); }
+};
+window.__builtinDone = function(cid, ok, info){
+  var job = builtinWait[cid];
+  if(!job){ return; }
+  delete builtinWait[cid];
+  if(!ok){
+    toast('读取内置词书失败：' + info);
+    return;
   }
-  return parts.join('');
-}
+  var text = job.parts.join('');
+  if(!text){ toast('读取内置词书失败：内容为空'); return; }
+  importBookFromText(job.name + '.csv', text);
+};
 
 function importBuiltin(file){
   var bk = null;
@@ -1153,16 +1156,18 @@ function importBuiltin(file){
   for(var j = 0; j < S.books.length; j++){
     if(S.books[j].name === bk.name){ toast('《' + bk.name + '》已经在词书里了'); return; }
   }
-  var path = 'wordbooks/' + file;
-  if(window.AndroidBackup && AndroidBackup.assetLength){
-    var errMsg = '';
-    var text = readBuiltinText(path, function(m){ errMsg = m; });
-    if(text){ importBookFromText(bk.name + '.csv', text); }
-    else { toast(errMsg || '读取内置词书失败'); }
+
+  if(window.AndroidBackup && AndroidBackup.loadBuiltin){
+    var cid = 'b' + Date.now() + Math.floor(Math.random() * 1000);
+    builtinWait[cid] = { parts: [], name: bk.name };
+    toast('正在读取《' + bk.name + '》…');
+    try{ AndroidBackup.loadBuiltin('wordbooks/' + file, cid); }
+    catch(e){ delete builtinWait[cid]; toast('调用读取失败：' + e); }
     return;
   }
+
   if(window.fetch){
-    fetch(path).then(function(r){ return r.text(); }).then(function(t){
+    fetch('wordbooks/' + file).then(function(r){ return r.text(); }).then(function(t){
       if(t){ importBookFromText(bk.name + '.csv', t); }
       else { toast('网页版请用「导入 CSV 词书」选择文件'); }
     })['catch'](function(){ toast('网页版请用「导入 CSV 词书」选择文件'); });
@@ -1262,6 +1267,12 @@ function renderWrong(){
   var all = wrongWords('all');
   var ws = wrongWords(wrongFilter);
 
+  if(b && wrongFilter !== 'all' && wrongFilter !== ''){
+    var still = false;
+    for(var gi = 0; gi < b.groups.length; gi++){ if(b.groups[gi].id === wrongFilter){ still = true; } }
+    if(!still){ wrongFilter = 'all'; ws = wrongWords(wrongFilter); }
+  }
+
   var chips = '<button class="chip' + (wrongFilter === 'all' ? ' on' : '') + '" data-g="all">全部 ' + all.length + '</button>';
   if(b){
     b.groups = b.groups || [];
@@ -1277,8 +1288,8 @@ function renderWrong(){
       chips += '<button class="chip' + (wrongFilter === gg.id ? ' on' : '') + '" data-g="' + gg.id + '">'
         + esc(gg.name) + ' ' + (cnt[gg.id] || 0) + '</button>';
     }
-    chips += '<button class="chip add" data-g="__new">+ 新建文件夹</button>';
   }
+  chips += '<button class="chip add" data-g="__new">+ 新建文件夹</button>';
   document.getElementById('wrongChips').innerHTML = chips;
 
   var inGroup = !!(b && wrongFilter && wrongFilter !== 'all');
@@ -1488,6 +1499,12 @@ function renderSet(){
   var rw = parseInt(S.settings.reward, 10) || GOAL_REWARD;
   document.getElementById('setGoalSum').textContent =
     '◆' + rw + ' · 新 ' + S.settings.dailyNew + ' / 复 ' + S.settings.dailyReview + ' ›';
+  var vt = document.getElementById('verText');
+  if(vt){
+    var v = '1.2.2';
+    try{ if(window.AndroidBackup && AndroidBackup.version){ v = AndroidBackup.version(); } }catch(e){}
+    vt.textContent = v;
+  }
   document.getElementById('storageTip').textContent = window.AndroidStore
     ? '数据保存在本机（共享存储），卸载即清除。建议定期导出备份。'
     : '数据保存在浏览器本地存储，清理浏览器数据会丢失。建议定期导出备份。';
