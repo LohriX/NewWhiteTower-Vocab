@@ -175,7 +175,10 @@ ok(els['calGrid'].innerHTML.indexOf('cd blank') >= 0 || new Date(nowD.getFullYea
 const sumText = els['calSum'].textContent;
 ok(sumText.indexOf('达标 1 天') >= 0, '本月汇总：' + sumText);
 calShift(-1);
-ok(els['calTitle'].textContent.length > 0, '翻到上个月：' + els['calTitle'].textContent);
+const prevTitle = els['calTitle'].textContent;
+ok(prevTitle.length > 0, '翻到上个月：' + prevTitle);
+renderStats();
+ok(els['calTitle'].textContent === prevTitle, '重渲染不跳回当月：' + els['calTitle'].textContent);
 calShift(1);
 
 console.log('9) 目标页渲染');

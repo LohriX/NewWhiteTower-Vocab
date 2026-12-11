@@ -1352,13 +1352,15 @@ function renderSet(){
 var calMonth = '';
 
 function calInit(){
-  var d = new Date();
-  calMonth = d.getFullYear() + '-' + pad(d.getMonth() + 1);
   var w = document.getElementById('calWeek');
   if(w && w.innerHTML === ''){
     var h = '';
     for(var i = 0; i < 7; i++){ h += '<span>' + WEEK[i] + '</span>'; }
     w.innerHTML = h;
+  }
+  if(!calMonth){
+    var d = new Date();
+    calMonth = d.getFullYear() + '-' + pad(d.getMonth() + 1);
   }
 }
 
