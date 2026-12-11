@@ -89,6 +89,12 @@ body::before{
   width:32px; height:32px; font-size:15px; line-height:1; cursor:pointer;
 }
 .speak:active{background:var(--paper-3);}
+.speak.master{font-family:var(--serif); font-size:14px; color:var(--muted);}
+.mini{
+  flex:none; border:1px solid var(--line-2); background:transparent; color:var(--muted);
+  font-size:11px; padding:3px 7px; cursor:pointer; letter-spacing:.04em;
+}
+.mini:active{border-color:var(--red); color:var(--red);}
 .word{
   font-family:var(--serif); font-size:42px; line-height:1.25; font-weight:400;
   letter-spacing:.02em; text-align:center; margin:26px 0 6px; word-break:break-word;
@@ -269,23 +275,6 @@ body::before{
 .unit{font-size:11.5px; color:var(--muted);}
 .row .st{font-size:12.5px; color:var(--muted); font-family:var(--serif); letter-spacing:.04em;}
 .row .st.ok{color:var(--red);}
-.presets{display:flex; gap:8px; margin:0 0 10px;}
-.pbtn{
-  flex:1; height:34px; border:1px solid var(--line-2); background:#fff; color:var(--ink-2);
-  font-family:var(--serif); font-size:12.5px; letter-spacing:.14em; cursor:pointer;
-}
-.pbtn.on{border-color:var(--red); color:var(--red);}
-.iv-row{display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--line); padding:8px 2px;}
-.iv-row .n{width:54px; flex:none; font-size:11px; color:var(--muted); letter-spacing:.04em; white-space:nowrap;}
-.iv-row input[type=number]{
-  width:64px; border:1px solid var(--line-2); background:#fff; color:var(--ink);
-  font-family:var(--serif); font-size:14px; text-align:center; padding:4px 2px;
-}
-.iv-row select{
-  border:1px solid var(--line-2); background:#fff; color:var(--ink-2);
-  font-size:12px; padding:5px 4px; font-family:var(--sans);
-}
-
 /* ---------- 文件夹 chips ---------- */
 .chips{display:flex; gap:8px; overflow-x:auto; padding:8px 0 10px; margin:0;}
 .chip{
@@ -374,6 +363,7 @@ body::before{
       <div class="daybar">
         <span class="d" id="todayDate">—</span>
         <span class="p" id="todayProg"></span>
+        <span class="p" id="todayRound"></span>
       </div>
 
       <div id="cardWrap">
@@ -381,6 +371,7 @@ body::before{
           <div class="card-top">
             <span class="qtag" id="queueTag">新词</span>
             <span class="spacer"></span>
+            <button class="speak master" id="btnMaster" aria-label="标熟">熟</button>
             <button class="speak" id="btnSpeak" aria-label="发音">♪</button>
           </div>
           <div class="word" id="word">—</div>
@@ -430,6 +421,10 @@ body::before{
       <div class="btns2">
         <button class="btn" id="btnImport">导入 CSV 词书</button>
       </div>
+      <div class="sec">
+        <div class="sec-h"><h2>内置词书</h2><span class="n">点一下导入</span></div>
+        <div class="btns2" id="builtinBtns" style="margin-top:10px; flex-wrap:wrap; gap:8px"></div>
+      </div>
       <div class="tiny">
         首行为表头，列顺序：单词、音标、释义、例句、例句译文（第 5 列可省略）。UTF-8 编码，逗号或制表符分隔，字段可用双引号包裹。
       </div>
@@ -468,7 +463,9 @@ body::before{
         <div class="grid">
           <div class="cell"><div class="k">连续打卡</div><div class="v red" id="stStreak">0<small>天</small></div></div>
           <div class="cell"><div class="k">累计正答率</div><div class="v" id="stRate">0<small>%</small></div></div>
-          <div class="cell"><div class="k">已学单词</div><div class="v" id="stLearned">0<small>词</small></div></div>
+          <div class="cell"><div class="k">本轮已学</div><div class="v" id="stLearned">0<small>词</small></div></div>
+          <div class="cell"><div class="k">已标熟</div><div class="v" id="stMastered">0<small>词</small></div></div>
+          <div class="cell"><div class="k">词表词数</div><div class="v" id="stTotal">0<small>词</small></div></div>
           <div class="cell"><div class="k">错词本</div><div class="v" id="stWrong">0<small>词</small></div></div>
         </div>
       </div>
@@ -519,8 +516,8 @@ body::before{
         <div class="tiny" id="storageTip"></div>
       </div>
       <div class="tiny" style="margin-top:22px">
-        白塔单词 · 1.1 · 完成今日目标，计划表加星币（每天一次）<br>
-        奖励多少、每天背多少、复习间隔，都可以在「今日目标与奖励」里自己调。
+        白塔单词 · 1.2 · 完成今日目标，计划表加星币（每天一次）<br>
+        奖励多少、每天背多少，在「今日目标与奖励」里调；复习是固定的：新词第二天复习一次，整本过完一轮再从头开始。
       </div>
     </section>
   </main>
@@ -563,14 +560,14 @@ body::before{
     </div>
 
     <div class="sec">
-      <div class="sec-h"><h2>复习计划</h2><span class="n">11 档间隔</span></div>
-      <div class="presets">
-        <button class="pbtn" data-preset="easy">轻松</button>
-        <button class="pbtn" data-preset="std">标准</button>
-        <button class="pbtn" data-preset="tight">紧凑</button>
+      <div class="sec-h"><h2>复习节奏</h2><span class="n">固定</span></div>
+      <div class="rows">
+        <div class="row"><div class="k">新词<small>当天学，第二天复习一次</small></div><span class="st">次日复习</span></div>
+        <div class="row"><div class="k">答错<small>进错词本，当天稍后再来一次</small></div><span class="st">10 分钟后</span></div>
+        <div class="row"><div class="k">复习通过<small>这个词本轮就算过了</small></div><span class="st">本轮完成</span></div>
+        <div class="row"><div class="k">一轮结束<small>整本过完，自动从第一课开始下一轮</small></div><span class="st" id="goalRound">—</span></div>
       </div>
-      <div class="rows" id="ivRows"></div>
-      <div class="tiny">第 1 档是答对后最短的间隔；改了只影响之后答的词，已经排好的到期时间不变。上限 5 年。</div>
+      <div class="tiny">答错不会打断进度；标熟（右上角「熟」）的词不再出现在新词和复习里，后续每一轮也跳过。</div>
     </div>
   </div>
 </div>
@@ -617,27 +614,11 @@ body::before{
    ================================================================== */
 var KEY = 'vocab_v1';
 
-/* 复习间隔默认值（单位：分钟，1 基）：stage 1 对应第一档 */
-var IV_DEFAULT = [5, 30, 720, 1440, 2880, 5760, 10080, 21600, 43200, 86400, 172800];
-var IV_PRESETS = {
-  easy:  [30, 120, 720, 2880, 7200, 14400, 28800, 57600, 115200, 230400, 460800],
-  std:   IV_DEFAULT.slice(),
-  tight: [5, 15, 60, 480, 1440, 2880, 5760, 10080, 21600, 43200, 86400]
-};
+/* 固定两段式：0 = 没学，1 = 待次日复习，2 = 本轮通过 */
+var STAGE_DONE = 2;
+var REVIEW_DELAY = 24 * 3600 * 1000;   /* 新词答对 → 第二天复习 */
+var RETRY_DELAY = 10 * 60 * 1000;      /* 答错 → 当天稍后再来 */
 var GOAL_REWARD = 5;
-
-/* 第 stage 档的间隔（毫秒），stage 为 1 基 */
-function ivAt(stage){
-  var arr = (S && S.settings && S.settings.intervals && S.settings.intervals.length)
-    ? S.settings.intervals : IV_DEFAULT;
-  var i = Math.min(Math.max(stage - 1, 0), arr.length - 1);
-  return Math.max(1, arr[i]) * 60000;
-}
-function stageMax(){
-  var arr = (S && S.settings && S.settings.intervals && S.settings.intervals.length)
-    ? S.settings.intervals : IV_DEFAULT;
-  return arr.length;
-}
 
 /* ---------------- 存储 ---------------- */
 function defaults(){
@@ -646,7 +627,7 @@ function defaults(){
     activeBook: '',
     settings: {
       dailyNew: 10, dailyReview: 20, autoSpeak: true, rate: 1.0,
-      reward: GOAL_REWARD, intervals: IV_DEFAULT.slice()
+      reward: GOAL_REWARD
     },
     stats: { days: {}, goalDays: {}, streak: 0, lastGoalDay: '', totalCorrect: 0, totalWrong: 0 },
     daily: { day: '', newIds: [], reviewIds: [], doneNew: 0, doneReview: 0, goalSent: false }
@@ -677,15 +658,6 @@ function merge(o){
   if(st.reward !== undefined && st.reward !== null){
     r.settings.reward = Math.min(100, Math.max(1, parseInt(st.reward, 10) || GOAL_REWARD));
   }
-  if(st.intervals && st.intervals.length){
-    var ivs = [];
-    for(var q = 0; q < st.intervals.length && q < 11; q++){
-      var mm = parseInt(st.intervals[q], 10);
-      if(isNaN(mm) || mm < 1){ mm = IV_DEFAULT[Math.min(q, IV_DEFAULT.length - 1)]; }
-      ivs.push(Math.min(525600, Math.max(1, mm)));
-    }
-    if(ivs.length){ r.settings.intervals = ivs; }
-  }
   var ss = o.stats || {};
   if(ss.days && typeof ss.days === 'object'){ r.stats.days = ss.days; }
   if(ss.goalDays && typeof ss.goalDays === 'object'){ r.stats.goalDays = ss.goalDays; }
@@ -709,6 +681,7 @@ function merge(o){
     b.name = b.name || '未命名词书';
     b.createdAt = b.createdAt || Date.now();
     b.groups = b.groups || [];
+    b.round = Math.max(1, parseInt(b.round, 10) || 1);
     b.words = b.words || [];
     for(var j = 0; j < b.words.length; j++){
       var w = b.words[j];
@@ -719,8 +692,10 @@ function merge(o){
       w.ex = w.ex || '';
       w.exCn = w.exCn || '';
       w.group = w.group || '';
-      w.stage = parseInt(w.stage, 10) || 0;
+      w.stage = Math.min(2, Math.max(0, parseInt(w.stage, 10) || 0));
       w.due = parseInt(w.due, 10) || 0;
+      w.mastered = !!w.mastered;
+      if(w.mastered){ w.stage = 2; }
       w.correct = parseInt(w.correct, 10) || 0;
       w.wrong = parseInt(w.wrong, 10) || 0;
       w.lastSeen = parseInt(w.lastSeen, 10) || 0;
@@ -808,20 +783,50 @@ function ensureDaily(){
   return false;
 }
 
+function roundPending(b){
+  if(!b){ return false; }
+  for(var i = 0; i < b.words.length; i++){
+    var w = b.words[i];
+    if(!w.mastered && w.stage < STAGE_DONE){ return true; }
+  }
+  return false;
+}
+
+function roundLearned(b){
+  if(!b){ return 0; }
+  var n = 0;
+  for(var i = 0; i < b.words.length; i++){
+    var w = b.words[i];
+    if(w.mastered || w.stage >= 1){ n++; }
+  }
+  return n;
+}
+
+/** 一轮过完：除了标熟的词，全部回到「没学」 */
+function startNextRound(b){
+  if(!b){ return; }
+  b.round = Math.max(1, parseInt(b.round, 10) || 1) + 1;
+  for(var i = 0; i < b.words.length; i++){
+    var w = b.words[i];
+    if(!w.mastered){ w.stage = 0; w.due = 0; }
+  }
+}
+
 function rebuildDaily(keepDone){
   var t = todayStr();
   var b = curBook();
   var lim = S.settings;
   var newQ = [], revQ = [];
+  if(b && !roundPending(b) && b.words.length){ startNextRound(b); }
   if(b){
     var now = Date.now();
     for(var i = 0; i < b.words.length && newQ.length < lim.dailyNew; i++){
-      if(b.words[i].stage === 0){ newQ.push(b.words[i].id); }
+      if(!b.words[i].mastered && b.words[i].stage === 0){ newQ.push(b.words[i].id); }
     }
     var due = [];
     for(var j = 0; j < b.words.length; j++){
       var w = b.words[j];
-      if(w.stage > 0 && w.due <= now){ due.push(w); }
+      if(!w.mastered && w.stage === 1 && w.due <= now){ due.push(w); }
     }
     due.sort(function(x, y){ return x.due - y.due; });
     for(var k = 0; k < due.length && revQ.length < lim.dailyReview; k++){ revQ.push(due[k].id); }
@@ -854,15 +859,15 @@ function answer(known){
     w.lastSeen = now;
     if(known){
       w.correct++;
-      w.stage = Math.min(w.stage + 1, stageMax());
-      w.due = now + ivAt(w.stage);
+      w.stage = (w.stage === 0) ? 1 : STAGE_DONE;
+      w.due = (w.stage === 1) ? (now + REVIEW_DELAY) : 0;
       w.bad = false;
       S.stats.totalCorrect++;
       ds.correct++;
     } else {
       w.wrong++;
-      w.stage = Math.max(1, w.stage - 1);
-      w.due = now + ivAt(1);
+      w.stage = 1;
+      w.due = now + RETRY_DELAY;
       w.bad = true;
       S.stats.totalWrong++;
       ds.wrong++;
@@ -872,10 +877,40 @@ function answer(known){
   if(arr.length && arr[0] === q.id){ arr.shift(); }
   if(q.kind === 'new'){ S.daily.doneNew++; ds.new++; }
   else { S.daily.doneReview++; ds.review++; }
+
+  // 答错的词当天稍后再来一次（插到复习队列末尾）
+  if(w && !known){
+    if(S.daily.reviewIds.indexOf(w.id) < 0){ S.daily.reviewIds.push(w.id); }
+  }
   save();
   renderToday();
   renderStats();
   checkGoal();
+}
+
+/** 标熟：这个词不再出现（新词、复习、以后每一轮都跳过），同时移出错词本 */
+function masterWord(){
+  var q = currentQueue();
+  if(!q){ toast('没有正在背的词'); return; }
+  var w = findWord(q.id);
+  if(!w){ return; }
+  w.mastered = true;
+  w.stage = STAGE_DONE;
+  w.due = 0;
+  w.bad = false;
+  removeId(S.daily.newIds, w.id);
+  removeId(S.daily.reviewIds, w.id);
+  save();
+  shownId = '';
+  renderToday();
+  renderStats();
+  renderBooks();
+  checkGoal();
+  toast('已标熟 · ' + w.w + '，以后不再出现');
+}
+
+function removeId(arr, id){
+  for(var i = arr.length - 1; i >= 0; i--){ if(arr[i] === id){ arr.splice(i, 1); } }
 }
 
 function goalDone(){
@@ -957,13 +992,20 @@ function renderToday(){
   var totalRev = S.daily.reviewIds.length + S.daily.doneReview;
   document.getElementById('todayProg').innerHTML =
     (S.daily.doneNew + S.daily.doneReview) + ' / ' + (totalNew + totalRev) +
-    ' 　新 ' + S.daily.doneNew + '·' + totalNew + '　复 ' + S.daily.doneReview + '·' + totalRev;
+    '　新 ' + S.daily.doneNew + '·' + totalNew + '　复 ' + S.daily.doneReview + '·' + totalRev;
   document.getElementById('quickAuto').checked = S.settings.autoSpeak;
+
+  var b = curBook();
+  var roundEl = document.getElementById('todayRound');
+  if(b){
+    roundEl.textContent = '第 ' + (b.round || 1) + ' 轮 · ' + roundLearned(b) + '/' + b.words.length;
+  } else {
+    roundEl.textContent = '';
+  }
 
   var wrap = document.getElementById('cardWrap');
   var done = document.getElementById('doneWrap');
   var empty = document.getElementById('todayEmpty');
-  var b = curBook();
 
   empty.hidden = true;
   if(!b || !b.words.length){
@@ -972,7 +1014,7 @@ function renderToday(){
     empty.hidden = false;
     empty.innerHTML = b
       ? '<b>这本词书还是空的。</b><br>去「词书」页导入 CSV 词书。'
-      : '<b>还没有词书。</b><br>去「词书」页导入一个 CSV 文件试试。';
+      : '<b>还没有词书。</b><br>去「词书」页导入一本内置词书，或导入自己的 CSV。';
     return;
   }
 
@@ -994,7 +1036,7 @@ function renderToday(){
   document.getElementById('doneSub').textContent = goalAnswered()
     ? ('新词 ' + S.daily.doneNew + ' · 复习 ' + S.daily.doneReview +
        (S.daily.goalSent ? ' · 已记星币 +' + (parseInt(S.settings.reward, 10) || GOAL_REWARD) : ''))
-    : '去「词书」页导入词书，或调大每日任务量';
+    : '去「词书」页导入词书，或把每日任务量调大一点';
 }
 
 function renderCard(q){
@@ -1067,22 +1109,104 @@ function rebuildManual(){
 }
 
 /* ---------------- 渲染：词书 ---------------- */
+var BUILTIN_BOOKS = [
+  { file: 'cet4.csv', name: '四级核心词汇', desc: '4544 词' },
+  { file: 'cet6.csv', name: '六级核心词汇', desc: '3991 词' },
+  { file: 'kaoyan2.csv', name: '考研英语二', desc: '5047 词' }
+];
+
+function renderBuiltin(){
+  var box = document.getElementById('builtinBtns');
+  if(!box){ return; }
+  var html = '';
+  for(var i = 0; i < BUILTIN_BOOKS.length; i++){
+    var bk = BUILTIN_BOOKS[i];
+    var has = false;
+    for(var j = 0; j < S.books.length; j++){ if(S.books[j].name === bk.name){ has = true; } }
+    html += '<button class="btn" data-book="' + bk.file + '" style="flex:0 0 auto; padding:0 16px; height:44px; font-size:13px"'
+      + (has ? ' disabled' : '') + '>' + esc(bk.name) + ' · ' + bk.desc + (has ? ' · 已导入' : '') + '</button>';
+  }
+  box.innerHTML = html;
+}
+
+function importBuiltin(file){
+  var bk = null;
+  for(var i = 0; i < BUILTIN_BOOKS.length; i++){ if(BUILTIN_BOOKS[i].file === file){ bk = BUILTIN_BOOKS[i]; } }
+  if(!bk){ return; }
+  for(var j = 0; j < S.books.length; j++){
+    if(S.books[j].name === bk.name){ toast('《' + bk.name + '》已经在词书里了'); return; }
+  }
+  var path = 'wordbooks/' + file;
+  var text = null;
+  if(window.AndroidBackup && AndroidBackup.readAsset){
+    try{ text = AndroidBackup.readAsset(path); }catch(e){ text = null; }
+    if(text){ importBookFromText(bk.name + '.csv', text); }
+    else { toast('读取内置词书失败'); }
+    return;
+  }
+  if(window.fetch){
+    fetch(path).then(function(r){ return r.text(); }).then(function(t){
+      if(t){ importBookFromText(bk.name + '.csv', t); }
+      else { toast('网页版请用「导入 CSV 词书」选择文件'); }
+    })['catch'](function(){ toast('网页版请用「导入 CSV 词书」选择文件'); });
+    return;
+  }
+  toast('这台设备上没有内置词书');
+}
+
 function renderBooks(){
   var ul = document.getElementById('bookList');
   var html = '';
   for(var i = 0; i < S.books.length; i++){
     var b = S.books[i];
     var on = b.id === S.activeBook;
+    var m = 0;
+    for(var q = 0; q < b.words.length; q++){ if(b.words[q].mastered){ m++; } }
     html += '<li class="item" data-id="' + b.id + '">'
       + '<span class="dot' + (on ? ' on' : '') + '"></span>'
       + '<span class="txt"><span class="bk-name' + (on ? '' : ' off') + '">' + esc(b.name) + '</span>'
-      + '<span class="sub2">　' + b.words.length + ' 词' + (on ? ' · 当前' : '') + '</span></span>'
+      + '<span class="sub2">　' + b.words.length + ' 词 · 第 ' + (b.round || 1) + ' 轮'
+      + (m ? ' · 已标熟 ' + m : '') + (on ? ' · 当前' : '') + '</span></span>'
+      + (m ? '<button class="mini" data-act="mastered" data-id="' + b.id + '">熟 ' + m + '</button>' : '')
       + '<button class="del" data-act="delBook" data-id="' + b.id + '" aria-label="删除">×</button>'
       + '</li>';
   }
   ul.innerHTML = html;
   document.getElementById('bookEmpty').hidden = S.books.length > 0;
   document.getElementById('bookCount').textContent = S.books.length ? ('共 ' + S.books.length + ' 本') : '';
+  renderBuiltin();
+}
+
+/* ---------------- 熟词管理 ---------------- */
+function masteredWords(b){
+  var out = [];
+  for(var i = 0; i < b.words.length; i++){ if(b.words[i].mastered){ out.push(b.words[i]); } }
+  return out;
+}
+
+function openMastered(bookId){
+  var b = null;
+  for(var i = 0; i < S.books.length; i++){ if(S.books[i].id === bookId){ b = S.books[i]; } }
+  if(!b){ return; }
+  var ws = masteredWords(b);
+  if(!ws.length){ toast('这本词书还没有标熟的词'); return; }
+  var items = [];
+  for(var k = 0; k < ws.length; k++){ items.push({ key: ws[k].id, label: ws[k].w }); }
+  openSheet('已标熟 ' + ws.length + ' 词 · 点一个取消', items, function(id){
+    var w = findWord(id);
+    if(!w){ return; }
+    Confirm('取消「' + w.w + '」的标熟？它会回到新词里。', function(){
+      w.mastered = false;
+      w.stage = 0;
+      w.due = 0;
+      save();
+      renderBooks();
+      rebuildDaily(false);
+      renderToday();
+      renderStats();
+      toast('已取消标熟');
+    });
+  });
 }
 
 /* ---------------- 渲染：错词 ---------------- */
@@ -1295,15 +1419,19 @@ function renderStats(){
   }
   document.getElementById('stStreak').innerHTML = streak + '<small>天</small>';
 
-  var learned = 0, bad = 0;
+  var learned = 0, mastered = 0, bad = 0;
   var b = curBook();
   if(b){
-    for(var i = 0; i < b.words.length; i++){
-      if(b.words[i].stage > 0){ learned++; }
-      if(b.words[i].bad){ bad++; }
+    for(var i2 = 0; i2 < b.words.length; i2++){
+      var w = b.words[i2];
+      if(w.mastered){ mastered++; }
+      else if(w.stage >= 1){ learned++; }
+      if(w.bad && !w.mastered){ bad++; }
     }
   }
   document.getElementById('stLearned').innerHTML = learned + '<small>词</small>';
+  document.getElementById('stMastered').innerHTML = mastered + '<small>词</small>';
+  document.getElementById('stTotal').innerHTML = (b ? b.words.length : 0) + '<small>词</small>';
   document.getElementById('stWrong').innerHTML = bad + '<small>词</small>';
 
   // 最近 7 天
@@ -1312,9 +1440,9 @@ function renderStats(){
   for(var k = 6; k >= 0; k--){
     var dd = addDay(t, -k);
     var g = S.stats.days[dd] || { new: 0, review: 0 };
-    var s = (parseInt(g.new, 10) || 0) + (parseInt(g.review, 10) || 0);
-    if(s > max){ max = s; }
-    sums.push({ day: dd, n: s });
+    var s2 = (parseInt(g.new, 10) || 0) + (parseInt(g.review, 10) || 0);
+    if(s2 > max){ max = s2; }
+    sums.push({ day: dd, n: s2 });
   }
   var total7 = 0;
   var bh = '';
@@ -1404,26 +1532,6 @@ function renderCal(){
 }
 
 /* ---------------- 目标与奖励页 ---------------- */
-function fmtIv(min){
-  min = Math.max(1, parseInt(min, 10) || 1);
-  if(min >= 1440 && min % 1440 === 0){ return { v: min / 1440, u: '天' }; }
-  if(min >= 60 && min % 60 === 0){ return { v: min / 60, u: '小时' }; }
-  return { v: min, u: '分钟' };
-}
-
-function toMin(v, u){
-  v = parseInt(v, 10);
-  if(isNaN(v) || v < 1){ v = 1; }
-  return Math.min(525600, v * (u === '天' ? 1440 : (u === '小时' ? 60 : 1)));
-}
-
-function sameIv(a){
-  var b = S.settings.intervals;
-  if(!a || !b || a.length !== b.length){ return false; }
-  for(var i = 0; i < a.length; i++){ if(a[i] !== b[i]){ return false; } }
-  return true;
-}
-
 function renderGoal(){
   var st = S.settings;
   document.getElementById('goalReward').value = st.reward;
@@ -1440,29 +1548,14 @@ function renderGoal(){
     el.className = 'st';
   }
 
-  var html = '';
-  var arr = st.intervals;
-  for(var i = 0; i < arr.length; i++){
-    var f = fmtIv(arr[i]);
-    html += '<div class="iv-row" data-i="' + i + '">'
-      + '<span class="n">第 ' + (i + 1) + ' 档</span>'
-      + '<input type="number" class="ivv" min="1" max="525600" value="' + f.v + '">'
-      + '<select class="ivu">'
-      + '<option value="分钟"' + (f.u === '分钟' ? ' selected' : '') + '>分钟</option>'
-      + '<option value="小时"' + (f.u === '小时' ? ' selected' : '') + '>小时</option>'
-      + '<option value="天"' + (f.u === '天' ? ' selected' : '') + '>天</option>'
-      + '</select></div>';
-  }
-  document.getElementById('ivRows').innerHTML = html;
-
-  var ps = document.getElementsByClassName('pbtn');
-  for(var k = 0; k < ps.length; k++){
-    var key = ps[k].getAttribute('data-preset');
-    ps[k].className = 'pbtn' + (sameIv(IV_PRESETS[key]) ? ' on' : '');
+  var b = curBook();
+  var rEl = document.getElementById('goalRound');
+  if(b){
+    rEl.textContent = '第 ' + (b.round || 1) + ' 轮 · ' + roundLearned(b) + '/' + b.words.length;
+  } else {
+    rEl.textContent = '—';
   }
 }
-
-var goalOpen = false;
 
 function openGoal(){
   renderGoal();
@@ -1580,7 +1673,7 @@ function importBookFromText(name, text){
       ex: String(r[3] || '').trim(),
       exCn: String(r[4] || '').trim(),
       group: '',
-      stage: 0, due: 0, correct: 0, wrong: 0, lastSeen: 0, bad: false
+      stage: 0, due: 0, correct: 0, wrong: 0, lastSeen: 0, bad: false, mastered: false
     });
   }
   if(!words.length){ toast('没读到单词，检查一下列顺序'); return; }
@@ -1600,7 +1693,7 @@ function importBookFromText(name, text){
       if(!dup){ book.words.push(words[k]); }
     }
   } else {
-    book = { id: uid(), name: bn, createdAt: Date.now(), groups: [], words: words };
+    book = { id: uid(), name: bn, createdAt: Date.now(), groups: [], round: 1, words: words };
     S.books.push(book);
     S.activeBook = book.id;
   }
@@ -1699,6 +1792,11 @@ document.getElementById('btnReveal').addEventListener('click', revealDef);
 document.getElementById('btnOk').addEventListener('click', function(){ answer(true); });
 document.getElementById('btnNo').addEventListener('click', function(){ answer(false); });
 document.getElementById('btnRebuild').addEventListener('click', rebuildManual);
+document.getElementById('btnMaster').addEventListener('click', masterWord);
+document.getElementById('builtinBtns').addEventListener('click', function(e){
+  var btn = e.target.closest ? e.target.closest('[data-book]') : null;
+  if(btn && !btn.disabled){ importBuiltin(btn.getAttribute('data-book')); }
+});
 document.getElementById('btnExtra').addEventListener('click', function(){ setTab('wrong'); });
 
 document.getElementById('btnImport').addEventListener('click', function(){ pickFile('book'); });
@@ -1706,6 +1804,11 @@ document.getElementById('btnExport').addEventListener('click', exportBackup);
 document.getElementById('btnRestore').addEventListener('click', function(){ pickFile('backup'); });
 
 document.getElementById('bookList').addEventListener('click', function(e){
+  var mBtn = e.target.closest ? e.target.closest('[data-act="mastered"]') : null;
+  if(mBtn){
+    openMastered(mBtn.getAttribute('data-id'));
+    return;
+  }
   var del = e.target.closest ? e.target.closest('[data-act="delBook"]') : null;
   if(del){
     var id = del.getAttribute('data-id');
@@ -1752,20 +1855,20 @@ document.getElementById('wrongList').addEventListener('click', function(e){
     w.lastSeen = Date.now();
     if(act === 'wOk'){
       w.correct++;
-      w.stage = Math.min(w.stage + 1, stageMax());
-      w.due = Date.now() + ivAt(w.stage);
+      w.stage = STAGE_DONE;
+      w.due = 0;
       w.bad = false;
       S.stats.totalCorrect++;
       ds.correct++;
       toast('已移出错词本');
     } else {
       w.wrong++;
-      w.stage = Math.max(1, w.stage - 1);
-      w.due = Date.now() + ivAt(1);
+      w.stage = 1;
+      w.due = Date.now() + RETRY_DELAY;
       w.bad = true;
       S.stats.totalWrong++;
       ds.wrong++;
-      toast('5 分钟后再来');
+      toast('10 分钟后再来');
     }
     save();
     renderWrong();
@@ -1800,29 +1903,6 @@ document.getElementById('goalReview').addEventListener('change', function(){
   S.settings.dailyReview = v;
   this.value = v;
   applyGoalSettings(true);
-});
-
-document.getElementById('ivRows').addEventListener('change', function(e){
-  var row = e.target.closest ? e.target.closest('.iv-row') : null;
-  if(!row){ return; }
-  var i = parseInt(row.getAttribute('data-i'), 10);
-  var inp = row.getElementsByTagName('input')[0];
-  var sel = row.getElementsByTagName('select')[0];
-  S.settings.intervals[i] = toMin(inp.value, sel.value);
-  save();
-  renderGoal();
-  applyGoalSettings(false);
-});
-
-document.getElementsByClassName('presets')[0].addEventListener('click', function(e){
-  var btn = e.target.closest ? e.target.closest('[data-preset]') : null;
-  if(!btn){ return; }
-  var key = btn.getAttribute('data-preset');
-  S.settings.intervals = IV_PRESETS[key].slice();
-  save();
-  renderGoal();
-  applyGoalSettings(false);
-  toast('复习计划已改为「' + btn.textContent + '」');
 });
 
 /* ---------- 错词本文件夹 ---------- */

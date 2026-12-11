@@ -184,6 +184,25 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** 读 assets 里的内置词书（网页版没有这个接口，走 fetch / 手动选文件）。 */
+    @JavascriptInterface
+    public String readAsset(String path) {
+        try {
+            InputStream is = getAssets().open(path);
+            BufferedReader br = new BufferedReader(new InputStreamReader(is, "UTF-8"));
+            StringBuilder sb = new StringBuilder();
+            char[] buf = new char[8192];
+            int n;
+            while ((n = br.read(buf)) > 0) {
+                sb.append(buf, 0, n);
+            }
+            br.close();
+            return sb.toString();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     /** 选文件：CSV 词书或 JSON 备份，交给页面自己判断。 */
     @JavascriptInterface
     public void openFile() {

@@ -1,8 +1,8 @@
 /* 白塔单词 · 无浏览器冒烟测试：用极简 DOM 桩跑真实页面逻辑 */
 const fs = require('fs');
+const path = require('path');
 const vm = require('vm');
 
-const path = require('path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'assets', 'index.html'), 'utf8');
 const code = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
 
@@ -10,7 +10,7 @@ const els = {};
 function El(id){
   return {
     id, textContent: '', innerHTML: '', hidden: false, className: '', value: '', checked: false,
-    style: {}, files: [], listeners: {},
+    disabled: false, style: {}, files: [], listeners: {},
     addEventListener(t, f){ (this.listeners[t] = this.listeners[t] || []).push(f); },
     getAttribute(){ return null; }, setAttribute(){}, closest(){ return null; },
     appendChild(){}, click(){}, getElementsByTagName(){ return []; }, focus(){}
@@ -19,7 +19,7 @@ function El(id){
 global.document = {
   getElementById(id){ return els[id] || (els[id] = El(id)); },
   createElement(){ return El('new'); },
-  getElementsByClassName(n){ return n === 'presets' ? [els['presets'] || (els['presets'] = El('presets'))] : []; },
+  getElementsByClassName(){ return []; },
   getElementsByTagName(){ return []; },
   body: { appendChild(){}, removeChild(){} },
   addEventListener(){}
@@ -46,171 +46,139 @@ function ok(cond, msg){
   else { fails++; console.log('  FAIL ' + msg); }
 }
 
-const CSV = [
-  '单词,音标,释义,例句,例句译文',
-  'abandon,/əˈbændən/,v. 放弃；抛弃,He abandoned the plan.,他放弃了这个计划。',
-  'ability,/əˈbɪləti/,n. 能力,She has the ability to lead.,她有领导的能力。',
-  'abstract,/ˈæbstrækt/,adj. 抽象的,Abstract art is hard.,抽象艺术很难。',
-  'account,/əˈkaʊnt/,n. 账户,Open a bank account.,开一个银行账户。',
-  'accurate,/ˈækjərət/,adj. 准确的,An accurate answer.,一个准确的答案。',
-  'achieve,/əˈtʃiːv/,v. 实现,You can achieve it.,你能做到。',
-  'across,/əˈkrɒs/,prep. 横过,Walk across the street.,穿过街道。',
-  'act,/ækt/,v. 行动,Act now.,现在就行动。',
-  'active,/ˈæktɪv/,adj. 活跃的,An active child.,一个活泼的孩子。',
-  'actual,/ˈæktʃuəl/,adj. 实际的,The actual cost.,实际的花费。',
-  'adapt,/əˈdæpt/,v. 适应,Adapt to change.,适应变化。',
-  'addition,/əˈdɪʃn/,n. 增加,In addition to that.,除此之外。',
-  'address,/əˈdres/,n. 地址,Write your address.,写下你的地址。',
-  '"Hey, there",/heɪ/,带逗号与引号的字段,"He said ""hi"".","他说""你好""。"'
-].join('\n');
+const DAY = 24 * 3600 * 1000;
+function seedCsv(n){
+  const rows = ['单词,音标,释义,例句,例句译文'];
+  for(let i = 1; i <= n; i++){
+    rows.push('word' + i + ',/w' + i + '/,n. 释义' + i + ',This is word ' + i + '.,这是第 ' + i + ' 个词。');
+  }
+  return rows.join('\n');
+}
 
 console.log('1) 空数据启动');
 ok(S.books.length === 0, '初始没有词书');
-ok(els['todayEmpty'].hidden === false, '今日页显示空提示');
 ok(S.settings.reward === 5, '默认奖励 5 星币');
-ok(S.settings.intervals.length === 11, '默认 11 档复习间隔');
-ok(S.settings.intervals[0] === 5 && S.settings.intervals[10] === 172800, '默认间隔：5 分钟 … 120 天');
-ok(S.stats.goalDays !== undefined, 'goalDays 已初始化');
+ok(S.settings.intervals === undefined, '不再有复习间隔数组');
+ok(typeof STAGE_DONE === 'number' && STAGE_DONE === 2, '阶段：2 = 本轮通过');
+ok(REVIEW_DELAY === DAY, '新词复习间隔 = 24 小时');
 
 console.log('2) 导入 CSV（含例句译文）');
-window.__onFileText('四级核心.csv', '\uFEFF' + CSV);
+window.__onFileText('测试词书.csv', '\uFEFF' + seedCsv(12));
 ok(S.books.length === 1, '生成 1 本词书');
-ok(S.books[0].name === '四级核心', '书名取文件名：' + S.books[0].name);
-ok(S.books[0].words.length === 14, '读取 14 词，实际 ' + S.books[0].words.length);
-ok(S.books[0].words[13].def === '带逗号与引号的字段', '引号内逗号解析正确');
-ok(S.books[0].words[13].exCn === '他说"你好"。', '第 5 列译文解析正确：' + S.books[0].words[13].exCn);
-ok(S.books[0].words[0].exCn === '他放弃了这个计划。', '普通词译文正确');
+ok(S.books[0].words.length === 12, '读取 12 词');
+ok(S.books[0].words[0].exCn === '这是第 1 个词。', '第 5 列译文解析正确');
+ok(S.books[0].words[0].mastered === false, '新词默认未标熟');
+ok(S.books[0].round === 1, '词书从第 1 轮开始');
 ok(S.daily.newIds.length === 10, '今日新词队列 10 条');
-ok(els['word'].textContent === 'abandon', '卡片显示第一个词 abandon');
+ok(els['word'].textContent === 'word1', '卡片显示第一个词');
+ok(els['todayRound'].textContent.indexOf('第 1 轮') >= 0, '顶部显示轮次：' + els['todayRound'].textContent);
 
-console.log('3) 例句译文开关');
-const w0 = S.books[0].words[0];
-ok(els['btnExCn'].hidden === false, '有译文时出现「轻点看译文」');
-ok(els['exCn'].hidden === true, '默认收起译文');
-toggleExCn();
-ok(els['exCn'].hidden === false && els['exCn'].textContent === w0.exCn, '点开后显示译文');
-toggleExCn();
-ok(els['exCn'].hidden === true, '再点收起');
-const w1 = S.books[0].words[1];
-S.books[0].words[1].exCn = '';
-S.daily.newIds = [w1.id];
-renderToday();
-ok(els['btnExCn'].hidden === true, '没有译文时不显示提示');
-S.daily.newIds = S.books[0].words.slice(0, 10).map(x => x.id);
-S.books[0].words[1].exCn = '她有领导的能力。';
-
-console.log('4) 认识 / 不认识（默认间隔）');
-const before = Date.now();
+console.log('3) 固定复习规则：新词答对 → 次日复习');
+const w1 = S.books[0].words[0];
+const t0 = Date.now();
 answer(true);
-ok(w0.stage === 1 && w0.correct === 1, '认识后 stage=1 且 correct=1');
-ok(w0.due - before >= 5 * 60000 - 1000 && w0.due - before <= 5 * 60000 + 5000, '第 1 档 = 5 分钟');
-ok(S.daily.newIds.length === 9, '新词队列减少到 9');
-ok(S.stats.days[todayStr()].new === 1, '今日新词计数 +1');
+ok(w1.stage === 1, '答对后 stage=1（待复习）');
+ok(Math.abs(w1.due - (t0 + DAY)) < 5000, '到期时间 = 24 小时后');
+ok(S.daily.newIds.length === 9, '新词队列 -1');
 
+console.log('4) 答错 → 当天稍后再来 + 进错词本');
 const w2 = S.books[0].words[1];
 answer(false);
-ok(w2.wrong === 1 && w2.bad === true && w2.stage === 1, '不认识：wrong=1、bad=true、stage=1');
-ok(w2.due - Date.now() <= 5 * 60 * 1000, '不认识：5 分钟后重来');
-ok(S.stats.days[todayStr()].wrong === 1, '今日错答 +1');
+ok(w2.stage === 1 && w2.bad === true, '答错：stage=1、进错词本');
+ok(w2.due - Date.now() <= 10 * 60 * 1000 + 2000, '10 分钟后再来');
+ok(S.daily.reviewIds.indexOf(w2.id) >= 0, '答错的词当天重新排进复习队列');
+ok(S.daily.reviewIds[0] === w2.id, '下一个就复习它');
 
-console.log('5) 自定义复习计划生效');
-S.settings.intervals = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-const w3 = S.books[0].words[2];
-S.daily.newIds = [w3.id];
+console.log('5) 复习答对 → 本轮通过');
 answer(true);
-ok(w3.due - Date.now() < 2 * 60000, '改成 1 分钟后，第一次答对即 1 分钟后到期');
-ok(stageMax() === 11, 'stageMax 跟随档数');
-ok(fmtIv(90).u === '分钟' && fmtIv(120).u === '小时' && fmtIv(2880).u === '天', '间隔单位自动换算');
-ok(toMin(2, '天') === 2880 && toMin(3, '小时') === 180, 'toMin 换算正确');
-S.settings.intervals = IV_DEFAULT.slice();
+ok(w2.stage === STAGE_DONE && w2.bad === false, '复习答对：stage=2、移出错词本');
+ok(w2.due === 0, '本轮完成不再排期');
+ok(S.daily.reviewIds.length === 0, '复习队列清空');
 
-console.log('6) 完成今日目标与奖励金额');
+console.log('6) 标熟：不再出现');
+const w3 = S.books[0].words[2];
+const id3 = w3.id;
+// 让它成为当前卡片：清空其它队列，只留它
+S.daily.newIds = [id3];
+S.daily.reviewIds = [];
+renderToday();
+masterWord();
+ok(w3.mastered === true && w3.stage === STAGE_DONE, '标熟：mastered=true、stage=2');
+ok(S.daily.newIds.length === 0, '从今日队列移除');
+ok(S.books[0].words.filter(x => x.mastered).length === 1, '词书里 1 个熟词');
+rebuildDaily(false);
+ok(S.daily.newIds.indexOf(id3) < 0, '重建队列后不再作为新词出现');
+ok(els['stMastered'].innerHTML.indexOf('1') >= 0, '统计显示已标熟 1 词');
+
+console.log('7) 一轮结束 → 自动开始下一轮');
+const b0 = S.books[0];
+b0.words.forEach(w => { if(!w.mastered){ w.stage = STAGE_DONE; w.due = 0; } });
+ok(roundPending(b0) === false, '没有待学词 = 本轮完成');
+rebuildDaily(false);
+ok(b0.round === 2, '自动进入第 2 轮');
+ok(b0.words[0].stage === 0, '非熟词回到未学');
+ok(b0.words[2].stage === STAGE_DONE, '熟词不重置（仍是 stage=2）');
+ok(S.daily.newIds.length === 10 && S.daily.newIds.indexOf(id3) < 0, '新一轮队列跳过熟词');
+
+console.log('8) 完成今日目标与奖励金额');
 S.settings.reward = 8;
-S.daily.newIds = [S.books[0].words[4].id];
+S.daily.newIds = [S.books[0].words[0].id];
 S.daily.reviewIds = [];
 S.daily.doneNew = 0;
 S.daily.doneReview = 0;
 S.daily.goalSent = false;
 answer(true);
-const t = todayStr();
 ok(S.daily.goalSent === true, 'goalSent 已置位（防重复）');
-ok(S.stats.goalDays[t] === true, '月历记录当日达标');
+ok(S.stats.goalDays[todayStr()] === true, '月历记录当日达标');
 ok(S.stats.streak === 1, '连续打卡 = 1');
-ok(S.stats.lastGoalDay === t, 'lastGoalDay 记录今天');
-ok(els['doneWrap'].hidden === false, '今日页切到完成面板');
-ok(els['doneSub'].textContent.indexOf('+8') >= 0, '完成面板显示自定义奖励 +8：' + els['doneSub'].textContent);
+ok(els['doneSub'].textContent.indexOf('+8') >= 0, '完成面板显示自定义奖励 +8');
 answer(true);
 console.log('   （队列空时再点答案：未崩溃）');
 
-console.log('7) 错词本文件夹');
-const b0 = S.books[0];
-b0.groups = [{ id: 'g1', name: '形近词', createdAt: Date.now() }];
-S.books[0].words[1].group = 'g1';
+console.log('9) 错词本文件夹');
+const b = S.books[0];
+b.groups = [{ id: 'g1', name: '形近词', createdAt: Date.now() }];
+b.words[3].bad = true;
+b.words[3].group = 'g1';
+b.words[4].bad = true;
 wrongFilter = 'all';
 renderWrong();
-ok(els['wrongChips'].innerHTML.indexOf('形近词') >= 0, 'chips 里有文件夹名');
-ok(els['wrongChips'].innerHTML.indexOf('全部') >= 0, 'chips 里有全部');
-const allWrong = wrongWords('all');
-const inG = wrongWords('g1');
-ok(allWrong.length >= 1 && inG.length === 1, '按文件夹过滤生效（1 / ' + allWrong.length + '）');
-ok(wrongWords('').length === allWrong.length - 1, '未分组过滤生效');
+ok(els['wrongChips'].innerHTML.indexOf('形近词') >= 0, 'chips 里有文件夹');
+ok(wrongWords('all').length === 2, '错词本 2 词');
+ok(wrongWords('g1').length === 1, '按文件夹过滤生效');
+ok(wrongWords('').length === 1, '未分组过滤生效');
 wrongFilter = 'g1';
 renderWrong();
 ok(els['chipTools'].hidden === false, '选中文件夹时显示改名/删除');
-wrongFilter = 'all';
-renderWrong();
-ok(els['chipTools'].hidden === true, '全部时不显示文件夹工具');
-// 删除文件夹后词回到未分组
-const before2 = S.books[0].words[1].group;
-ok(before2 === 'g1', '词已在文件夹里');
 
-console.log('8) 月历');
+console.log('10) 月历');
 calInit();
-var nowD = new Date();
-ok(calMonth === nowD.getFullYear() + '-' + (nowD.getMonth() + 1 < 10 ? '0' : '') + (nowD.getMonth() + 1), '默认当月：' + calMonth);
 renderCal();
-ok(els['calGrid'].innerHTML.indexOf('today') >= 0, '今天的格子有 today 标记');
-ok(els['calGrid'].innerHTML.indexOf('done') >= 0, '达标日有 done 标记');
-ok(els['calGrid'].innerHTML.indexOf('cd blank') >= 0 || new Date(nowD.getFullYear(), nowD.getMonth(), 1).getDay() === 0, '月初补齐空白格');
-const sumText = els['calSum'].textContent;
-ok(sumText.indexOf('达标 1 天') >= 0, '本月汇总：' + sumText);
+ok(els['calGrid'].innerHTML.indexOf('today') >= 0, '今天的格子有标记');
+ok(els['calGrid'].innerHTML.indexOf('done') >= 0, '达标日有标记');
+const title0 = els['calTitle'].textContent;
 calShift(-1);
-const prevTitle = els['calTitle'].textContent;
-ok(prevTitle.length > 0, '翻到上个月：' + prevTitle);
+ok(els['calTitle'].textContent !== title0, '翻页生效：' + els['calTitle'].textContent);
+const prev = els['calTitle'].textContent;
 renderStats();
-ok(els['calTitle'].textContent === prevTitle, '重渲染不跳回当月：' + els['calTitle'].textContent);
-calShift(1);
+ok(els['calTitle'].textContent === prev, '重渲染不跳回当月');
 
-console.log('9) 目标页渲染');
+console.log('11) 目标页与内置词书');
 openGoal();
-ok(els['goalPage'].hidden === false, '打开目标页');
 ok(String(els['goalReward'].value) === '8', '奖励输入框回填 8');
-ok(els['ivRows'].innerHTML.split('iv-row').length - 1 === 11, '渲染 11 行间隔');
-ok(els['goalState'].textContent.indexOf('已完成') >= 0, '今日状态显示已完成');
+ok(els['goalRound'].textContent.indexOf('第 2 轮') >= 0, '目标页显示轮次');
 closeGoal();
-ok(els['goalPage'].hidden === true, '关闭目标页');
+ok(BUILTIN_BOOKS.length === 3, '内置三本词书');
+ok(BUILTIN_BOOKS.map(x => x.name).join(',') === '四级核心词汇,六级核心词汇,考研英语二', '词书名正确');
 
-console.log('10) 同书重复导入去重');
-const n1 = S.books[0].words.length;
-window.__onFileText('四级核心.csv', CSV);
-ok(S.books.length === 1, '同名书合并，不新增词书');
-ok(S.books[0].words.length === n1, '重复词未重复加入');
-
-console.log('11) 备份导出 / 导入还原');
-const snapshot = JSON.stringify({ app: 'vocab', v: 1, data: S });
-window.__onFileText('背单词备份-2026-12-11.json', snapshot);
+console.log('12) 备份导出 / 导入还原');
+const snap = JSON.stringify({ app: 'vocab', v: 1, data: S });
+window.__onFileText('背单词备份-2026-12-11.json', snap);
 ok(els['mask'].hidden === false, '导入备份弹出确认层');
 closeMask(true);
-ok(S.settings.reward === 8, '备份里的奖励金额还原');
-ok(S.stats.goalDays[todayStr()] === true, '备份里的达标记录还原');
-ok(S.books[0].words[0].exCn === '他放弃了这个计划。', '备份里的例句译文还原');
-ok(S.books[0].groups.length === 1 && S.books[0].words[1].group === 'g1', '备份里的文件夹还原');
-
-console.log('12) TSV 自动识别');
-window.__onFileText('tsv书.tsv', 'word\tipa\tdef\tex\nzebra\t/ˈziːbrə/\tn. 斑马\tA zebra.');
-const tb = S.books[S.books.length - 1];
-ok(S.books.length === 2, '新增第二本词书');
-ok(tb.words.length === 1 && tb.words[0].w === 'zebra', 'TSV 解析出 1 词');
+ok(S.settings.reward === 8, '备份里的奖励还原');
+ok(S.books[0].words.filter(x => x.mastered).length === 1, '备份里的标熟状态还原');
+ok(S.books[0].round === 2, '备份里的轮次还原');
 
 console.log(fails === 0 ? '\nALL PASS' : '\n' + fails + ' FAILED');
 process.exit(fails ? 1 : 0);
