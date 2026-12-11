@@ -198,7 +198,7 @@ public class MainActivity extends Activity {
             public void run() {
                 InputStream is = null;
                 try {
-                    is = openAssetStream(path);
+                    is = openAsset(path);
                     BufferedReader br = new BufferedReader(new InputStreamReader(is, "UTF-8"));
                     char[] buf = new char[4096];
                     StringBuilder chunk = new StringBuilder();
@@ -228,35 +228,6 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    /**
-     * 先走 AssetManager；读不到就直接用 ZipFile 从 APK 里取。
-     * （真机上出现过 assets.open 找不到、list 返回空、但 APK 里明明有文件的情况。）
-     */
-    private InputStream openAssetStream(String path) throws Exception {
-        try {
-            return getAssets().open(path);
-        } catch (Exception e1) {
-            java.util.zip.ZipFile zf = new java.util.zip.ZipFile(getApplicationInfo().sourceDir);
-            java.util.zip.ZipEntry ze = zf.getEntry("assets/" + path);
-            if (ze == null) {
-                zf.close();
-                throw e1;
-            }
-            final java.util.zip.ZipFile f = zf;
-            InputStream inner = zf.getInputStream(ze);
-            return new java.io.FilterInputStream(inner) {
-                @Override
-                public void close() throws java.io.IOException {
-                    try {
-                        super.close();
-                    } finally {
-                        f.close();
-                    }
-                }
-            };
-        }
-    }
-
     /** 出错时给页面看的诊断信息。 */
     private String assetDiag() {
         StringBuilder sb = new StringBuilder();
@@ -267,16 +238,11 @@ public class MainActivity extends Activity {
             sb.append("assets 根=?:").append(e.getClass().getSimpleName());
         }
         try {
-            sb.append(" | wordbooks 目录=").append(java.util.Arrays.toString(getAssets().list("wordbooks")));
-        } catch (Exception e) {
-            sb.append(" | wordbooks 目录=?:").append(e.getClass().getSimpleName());
-        }
-        try {
             java.util.zip.ZipFile zf = new java.util.zip.ZipFile(getApplicationInfo().sourceDir);
             java.util.Enumeration<? extends java.util.zip.ZipEntry> en = zf.entries();
             StringBuilder t = new StringBuilder();
             int n = 0;
-            while (en.hasMoreElements() && n < 20) {
+            while (en.hasMoreElements() && n < 24) {
                 String nm = en.nextElement().getName();
                 if (nm.startsWith("assets/")) {
                     t.append(nm).append('\n');
@@ -290,6 +256,45 @@ public class MainActivity extends Activity {
         }
         sb.append(" | APK=").append(getApplicationInfo().sourceDir);
         return sb.toString();
+    }
+
+    /**
+     * 打开内置文件。优先 AssetManager；读不到就用 ZipFile 直接读 APK。
+     * 真机上踩过：aapt2 在 Windows 上会把 assets 子目录的分隔符写成反斜杠
+     * （assets/wordbooks\\cet4.csv），AssetManager 因此找不到，但文件确实在包里。
+     * 所以这里同时试正斜杠/反斜杠，并兼容旧的 wordbooks/ 前缀。
+     */
+    private InputStream openAsset(String path) throws Exception {
+        String[] paths = new String[] { path, "wordbooks/" + path };
+        for (String p : paths) {
+            try {
+                return getAssets().open(p);
+            } catch (Exception ignored) {
+            }
+        }
+        java.util.zip.ZipFile zf = new java.util.zip.ZipFile(getApplicationInfo().sourceDir);
+        for (String p : paths) {
+            String[] names = new String[] { "assets/" + p, "assets/" + p.replace('/', '\\') };
+            for (String name : names) {
+                java.util.zip.ZipEntry e = zf.getEntry(name);
+                if (e != null) {
+                    final java.util.zip.ZipFile f = zf;
+                    InputStream inner = zf.getInputStream(e);
+                    return new java.io.FilterInputStream(inner) {
+                        @Override
+                        public void close() throws java.io.IOException {
+                            try {
+                                super.close();
+                            } finally {
+                                f.close();
+                            }
+                        }
+                    };
+                }
+            }
+        }
+        zf.close();
+        throw new java.io.FileNotFoundException(path);
     }
 
     private void pushChunk(final String cid, final String s) {

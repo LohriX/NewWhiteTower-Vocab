@@ -110,18 +110,34 @@ if ($LASTEXITCODE -ne 0) { throw "d8 failed" }
 
 
 Write-Host "== 5/8 assemble apk (add classes.dex) =="
-
 Add-Type -AssemblyName System.IO.Compression
-
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-
 $zip = [System.IO.Compression.ZipFile]::Open("$build\base.apk", [System.IO.Compression.ZipArchiveMode]::Update)
-
 [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "$build\dex\classes.dex", "classes.dex", [System.IO.Compression.CompressionLevel]::NoCompression) | Out-Null
 
+# aapt2 在 Windows 上会把 assets 子目录的分隔符写成反斜杠（assets/wordbooks\x.csv），
+# 安卓的 AssetManager 读不到这种条目。统一改成正斜杠再打包。
+$fixed = 0
+foreach ($e in @($zip.Entries)) {
+    if ($e.FullName.Contains('\')) {
+        $newName = $e.FullName.Replace('\', '/')
+        $ms = New-Object System.IO.MemoryStream
+        $in = $e.Open()
+        $in.CopyTo($ms)
+        $in.Close()
+        $bytes = $ms.ToArray()
+        $ms.Close()
+        $ne = $zip.CreateEntry($newName, [System.IO.Compression.CompressionLevel]::Optimal)
+        $os = $ne.Open()
+        $os.Write($bytes, 0, $bytes.Length)
+        $os.Close()
+        $e.Delete()
+        $fixed++
+        Write-Host "    fixed: $newName"
+    }
+}
+if ($fixed -gt 0) { Write-Host "    $fixed entries renamed" }
 $zip.Dispose()
-
-
 
 Write-Host "== 6/8 zipalign =="
 

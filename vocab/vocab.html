@@ -1188,13 +1188,13 @@ function importBuiltin(file){
     var cid = 'b' + Date.now() + Math.floor(Math.random() * 1000);
     builtinWait[cid] = { parts: [], name: bk.name };
     toast('正在读取《' + bk.name + '》…');
-    try{ AndroidBackup.loadBuiltin('wordbooks/' + file, cid); }
+    try{ AndroidBackup.loadBuiltin(file, cid); }
     catch(e){ delete builtinWait[cid]; toast('调用读取失败：' + e); }
     return;
   }
 
   if(window.fetch){
-    fetch('wordbooks/' + file).then(function(r){ return r.text(); }).then(function(t){
+    fetch(file).then(function(r){ return r.text(); }).then(function(t){
       if(t){ importBookFromText(bk.name + '.csv', t); }
       else { toast('网页版请用「导入 CSV 词书」选择文件'); }
     })['catch'](function(){ toast('网页版请用「导入 CSV 词书」选择文件'); });
