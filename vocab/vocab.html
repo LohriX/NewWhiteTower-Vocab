@@ -111,7 +111,39 @@ body::before{
   padding:10px 0; cursor:pointer;
 }
 .reveal:active{background:var(--paper-3);}
+.face[hidden]{display:none;}
+.cn-def{
+  font-family:var(--serif); font-size:26px; line-height:1.65; text-align:center;
+  color:var(--ink); margin:26px 0 8px; word-break:break-word;
+}
+.cn-def .pos{color:var(--red); font-size:15px; margin-right:2px;}
+.cn-def b{font-weight:600;}
+.reveal{width:100%; margin-top:14px;}
+.spell{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
+.spell[hidden]{display:none;}
+.spell input{
+  flex:1; min-width:150px; border:1px solid var(--line-2); background:#fff; color:var(--ink);
+  font-family:var(--serif); font-size:18px; letter-spacing:.06em; padding:10px 12px;
+}
+.spell input:focus{outline:0; border-color:var(--ink);}
+.spell-go{
+  border:1px solid var(--ink); background:transparent; color:var(--ink);
+  font-family:var(--serif); font-size:14px; letter-spacing:.12em; padding:0 16px; cursor:pointer;
+}
+.spell-go:active{background:var(--paper-3);}
+.spell-res{
+  flex:0 0 100%; font-size:13px; line-height:1.7; letter-spacing:.02em;
+  padding:8px 10px; border-left:3px solid var(--line-2); background:var(--paper-2);
+}
+.spell-res.ok{border-left-color:var(--red); color:var(--ink-2);}
+.spell-res.bad{border-left-color:var(--red-deep); color:var(--ink-2);}
+.spell-res b{font-family:var(--serif); font-weight:600;}
+.spell-res .fix{color:var(--red); font-family:var(--serif); font-size:15px;}
+.def .pos{color:var(--red); font-family:var(--serif); font-size:13px; margin-right:2px;}
+.def b{font-weight:600; color:var(--ink);}
+.def .sep{color:var(--muted-2);}
 .def{
+  margin-top:10px;
   border:1px solid var(--line); border-left:3px solid var(--red);
   background:var(--red-wash); padding:12px 14px; font-size:15px; color:var(--ink);
   line-height:1.8; animation:pin .18s ease;
@@ -210,6 +242,13 @@ body::before{
 .bcol b{font-size:9.5px; color:var(--muted-2); font-weight:400;}
 
 /* ---------- 设置 ---------- */
+.seg{display:flex; border:1px solid var(--line-2); flex:none;}
+.seg button{
+  border:0; background:#fff; color:var(--ink-2); font-family:var(--serif);
+  font-size:12px; letter-spacing:.06em; padding:6px 9px; cursor:pointer;
+}
+.seg button + button{border-left:1px solid var(--line-2);}
+.seg button.on{background:var(--ink); color:var(--paper);}
 .rows{border-top:1px solid var(--line); margin-top:12px;}
 .row{display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--line); padding:13px 2px;}
 .row .k{flex:1; font-size:14px; color:var(--ink-2);}
@@ -379,14 +418,28 @@ body::before{
             <button class="speak master" id="btnMaster" aria-label="标熟">熟</button>
             <button class="speak" id="btnSpeak" aria-label="发音">♪</button>
           </div>
-          <div class="word" id="word">—</div>
-          <div class="ipa" id="ipa"></div>
-          <div class="ex" id="ex"></div>
-          <button class="exhint" id="btnExCn" hidden>轻点看译文</button>
-          <div class="excn" id="exCn" hidden></div>
-          <div class="defwrap">
-            <button class="reveal" id="btnReveal">点 开 看 释 义</button>
-            <div class="def" id="defBox" hidden></div>
+
+          <div class="face" id="faceCn" hidden>
+            <div class="cn-def" id="cnDef"></div>
+            <div class="ipa" id="ipaCn"></div>
+          </div>
+
+          <div class="face" id="faceEn">
+            <div class="word" id="word">—</div>
+            <div class="ipa" id="ipa"></div>
+            <div class="ex" id="ex"></div>
+            <button class="exhint" id="btnExCn" hidden>轻点看译文</button>
+            <div class="excn" id="exCn" hidden></div>
+          </div>
+
+          <button class="reveal" id="btnReveal">点 开 看 释 义</button>
+          <div class="def" id="defBox" hidden></div>
+
+          <div class="spell" id="spellWrap" hidden>
+            <input id="spellInput" type="text" autocomplete="off" autocorrect="off"
+                   autocapitalize="off" spellcheck="false" placeholder="在这里拼出这个单词">
+            <button class="spell-go" id="btnCheck">检查</button>
+            <div class="spell-res" id="spellRes" hidden></div>
           </div>
         </div>
         <div class="acts">
@@ -497,8 +550,25 @@ body::before{
         <div class="sec-h"><h2>今日目标与奖励</h2></div>
         <div class="rows">
           <div class="row" id="rowOpenGoal" style="cursor:pointer">
-            <div class="k">奖励 / 每日任务 / 复习计划<small>完成今日目标可得多少星币，背多少，间隔怎么排</small></div>
+            <div class="k">奖励 / 每日任务<small>完成今日目标可得多少星币，每天背多少</small></div>
             <span class="st" id="setGoalSum">›</span>
+          </div>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-h"><h2>背词方式</h2></div>
+        <div class="rows">
+          <div class="row">
+            <div class="k">卡片方向<small>看英文想中文，或反过来</small></div>
+            <div class="seg" id="dirSeg">
+              <button data-dir="en">英→中</button>
+              <button data-dir="cn">中→英</button>
+              <button data-dir="mix">混合</button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="k">拼写<small>中→英时手打英文并检查对错</small></div>
+            <label class="sw"><input type="checkbox" id="setSpell"><i></i></label>
           </div>
         </div>
       </div>
@@ -643,7 +713,7 @@ function defaults(){
     activeBook: '',
     settings: {
       dailyNew: 10, dailyReview: 20, autoSpeak: true, rate: 1.0,
-      reward: GOAL_REWARD
+      reward: GOAL_REWARD, dirMode: 'en', spell: false
     },
     stats: { days: {}, goalDays: {}, streak: 0, lastGoalDay: '', totalCorrect: 0, totalWrong: 0 },
     daily: { day: '', newIds: [], reviewIds: [], doneNew: 0, doneReview: 0, goalSent: false }
@@ -671,6 +741,8 @@ function merge(o){
   if(st.dailyReview !== undefined && st.dailyReview !== null){ r.settings.dailyReview = Math.max(0, parseInt(st.dailyReview, 10) || 0); }
   if(st.autoSpeak !== undefined && st.autoSpeak !== null){ r.settings.autoSpeak = !!st.autoSpeak; }
   if(st.rate !== undefined && st.rate !== null){ r.settings.rate = Math.min(1.5, Math.max(0.5, parseFloat(st.rate) || 1)); }
+  if(st.dirMode === 'en' || st.dirMode === 'cn' || st.dirMode === 'mix'){ r.settings.dirMode = st.dirMode; }
+  if(st.spell !== undefined && st.spell !== null){ r.settings.spell = !!st.spell; }
   if(st.reward !== undefined && st.reward !== null){
     r.settings.reward = Math.min(100, Math.max(1, parseInt(st.reward, 10) || GOAL_REWARD));
   }
@@ -716,6 +788,7 @@ function merge(o){
       w.wrong = parseInt(w.wrong, 10) || 0;
       w.lastSeen = parseInt(w.lastSeen, 10) || 0;
       w.bad = !!w.bad;
+      w.tries = parseInt(w.tries, 10) || 0;
     }
   }
   if(!r.books.length){ r.activeBook = ''; }
@@ -870,33 +943,43 @@ function answer(known){
   var t = todayStr();
   flushDay();
   var ds = dayStat(t);
-  if(w){
-    var now = Date.now();
-    w.lastSeen = now;
-    if(known){
+  var arr = q.kind === 'new' ? S.daily.newIds : S.daily.reviewIds;
+  var idx = arr.indexOf(q.id);
+  if(idx >= 0){ arr.splice(idx, 1); }
+  var now = Date.now();
+
+  if(known){
+    if(w){
       w.correct++;
+      w.lastSeen = now;
+      w.tries = 0;
       w.stage = (w.stage === 0) ? 1 : STAGE_DONE;
       w.due = (w.stage === 1) ? (now + REVIEW_DELAY) : 0;
       w.bad = false;
-      S.stats.totalCorrect++;
-      ds.correct++;
-    } else {
+    }
+    S.stats.totalCorrect++;
+    ds.correct++;
+    if(q.kind === 'new'){ S.daily.doneNew++; ds.new++; }
+    else { S.daily.doneReview++; ds.review++; }
+  } else {
+    if(w){
       w.wrong++;
+      w.lastSeen = now;
+      w.tries = (w.tries || 0) + 1;
       w.stage = 1;
       w.due = now + RETRY_DELAY;
       w.bad = true;
-      S.stats.totalWrong++;
-      ds.wrong++;
     }
-  }
-  var arr = q.kind === 'new' ? S.daily.newIds : S.daily.reviewIds;
-  if(arr.length && arr[0] === q.id){ arr.shift(); }
-  if(q.kind === 'new'){ S.daily.doneNew++; ds.new++; }
-  else { S.daily.doneReview++; ds.review++; }
-
-  // 答错的词当天稍后再来一次（插到复习队列末尾）
-  if(w && !known){
-    if(S.daily.reviewIds.indexOf(w.id) < 0){ S.daily.reviewIds.push(w.id); }
+    S.stats.totalWrong++;
+    ds.wrong++;
+    // 答错不计入今日完成，放回队列隔几个词再考一次；同一个词连错 3 次就今天先放过
+    if(w && (w.tries || 1) < 3){
+      var pos = Math.min(arr.length, 3);
+      arr.splice(pos, 0, w.id);
+      toast('稍后再考一次：' + (w.w || ''));
+    } else if(w){
+      toast('这个词今天先放过，明天再来');
+    }
   }
   save();
   renderToday();
@@ -1055,36 +1138,151 @@ function renderToday(){
     : '去「词书」页导入词书，或把每日任务量调大一点';
 }
 
+/* ---------------- 释义排版：词性朱红 + 每个词性第一义项加粗 ---------------- */
+var POS = 'n|v|vt|vi|adj|adv|prep|conj|pron|num|art|int|aux';
+
+function defHtml(def){
+  var s = String(def || '').trim();
+  if(!s){ return '（没有释义）'; }
+  var parts = s.replace(new RegExp('[；;]\\s*(' + POS + ')\\.\\s*', 'g'), '\u0001$1. ').split('\u0001');
+  var out = '';
+  for(var i = 0; i < parts.length; i++){
+    var p = parts[i].trim();
+    if(!p){ continue; }
+    var m = new RegExp('^(' + POS + ')\\.\\s*([\\s\\S]*)$').exec(p);
+    var pos = '', body = p;
+    if(m){ pos = m[1] + '.'; body = m[2]; }
+    var senses = body.split(/[；;]/), inner = '', first = true;
+    for(var j = 0; j < senses.length; j++){
+      var t = senses[j].trim();
+      if(!t){ continue; }
+      if(!first){ inner += '<span class="sep">；</span>'; }
+      inner += first ? ('<b>' + esc(t) + '</b>') : esc(t);
+      first = false;
+    }
+    if(out){ out += '<span class="sep"> / </span>'; }
+    out += (pos ? '<span class="pos">' + esc(pos) + '</span> ' : '') + inner;
+  }
+  return out || esc(s);
+}
+
+/* ---------------- 卡片：两个方向 + 拼写 ---------------- */
+var shownDir = 'en';
+var mixFlip = 0;
+var defShown = false;
+var answerShown = false;
+var spellChecked = false;
+
+function nextDir(){
+  var m = S.settings.dirMode || 'en';
+  if(m === 'mix'){
+    mixFlip = 1 - mixFlip;
+    return mixFlip ? 'cn' : 'en';
+  }
+  return m;
+}
+
+function normWord(s){
+  return String(s || '').toLowerCase().replace(/[\s\-'’.]/g, '');
+}
+
 function renderCard(q){
   var w = findWord(q.id);
+  var fresh = (w.id !== shownId);
+  if(fresh){
+    shownId = w.id;
+    shownDir = nextDir();
+    defShown = false;
+    answerShown = false;
+    spellChecked = false;
+  }
+  var isCn = (shownDir === 'cn');
+
   document.getElementById('queueTag').textContent = q.kind === 'new' ? '新词' : '复习';
   document.getElementById('queueTag').className = 'qtag' + (q.kind === 'new' ? ' new' : '');
+
   document.getElementById('word').textContent = w.w || '—';
   document.getElementById('ipa').textContent = w.ipa || '';
   document.getElementById('ex').textContent = w.ex || '';
+  document.getElementById('cnDef').innerHTML = defHtml(w.def);
+  document.getElementById('ipaCn').textContent = w.ipa || '';
 
-  // 例句译文：默认收起，点例句或提示切换
   var hint = document.getElementById('btnExCn');
-  var cn = document.getElementById('exCn');
-  cn.hidden = true;
-  cn.textContent = '';
+  var exCn = document.getElementById('exCn');
+  exCn.hidden = true;
+  exCn.textContent = '';
   if(w.exCn){
     hint.hidden = false;
     hint.textContent = '轻点看译文';
-    hint.setAttribute('data-open', '0');
   } else {
     hint.hidden = true;
   }
 
-  var defBox = document.getElementById('defBox');
+  var faceEn = document.getElementById('faceEn');
+  var faceCn = document.getElementById('faceCn');
   var reveal = document.getElementById('btnReveal');
-  defBox.hidden = true;
-  defBox.innerHTML = '';
-  reveal.hidden = false;
-  if(w.id !== shownId){
-    shownId = w.id;
-    if(S.settings.autoSpeak){ speak(w.w); }
+  var defBox = document.getElementById('defBox');
+  var spell = document.getElementById('spellWrap');
+
+  if(isCn){
+    faceCn.hidden = false;
+    faceEn.hidden = !answerShown;
+    defBox.hidden = true;
+    defBox.innerHTML = '';
+    reveal.hidden = false;
+    reveal.textContent = answerShown ? '收 起 英 文' : '显 示 英 文';
+    spell.hidden = !S.settings.spell;
+    if(spell.hidden){
+      document.getElementById('spellInput').value = '';
+    } else if(fresh){
+      var inp = document.getElementById('spellInput');
+      inp.value = '';
+      inp.disabled = false;
+      document.getElementById('spellRes').hidden = true;
+    }
+  } else {
+    faceEn.hidden = false;
+    faceCn.hidden = true;
+    reveal.hidden = false;
+    reveal.textContent = defShown ? '收 起 释 义' : '点 开 看 释 义';
+    defBox.hidden = !defShown;
+    defBox.innerHTML = defShown ? defHtml(w.def) : '';
+    spell.hidden = true;
   }
+
+  if(fresh && S.settings.autoSpeak && !(isCn && S.settings.spell)){
+    speak(w.w);
+  }
+}
+
+/** 卡片主按钮：英→中时展开释义，中→英时展开英文 */
+function toggleReveal(){
+  var q = currentQueue();
+  if(!q){ return; }
+  if(shownDir === 'cn'){ answerShown = !answerShown; }
+  else { defShown = !defShown; }
+  renderCard(q);
+}
+
+/** 拼写检查 */
+function checkSpell(){
+  var q = currentQueue();
+  if(!q){ return; }
+  var w = findWord(q.id);
+  var inp = document.getElementById('spellInput');
+  var box = document.getElementById('spellRes');
+  var val = String(inp.value || '').trim();
+  if(!val){ toast('先拼一下再检查'); return; }
+  var ok = normWord(val) === normWord(w.w);
+  spellChecked = true;
+  if(!ok){ answerShown = true; }
+  renderCard(q);
+  box = document.getElementById('spellRes');
+  box.hidden = false;
+  box.className = 'spell-res ' + (ok ? 'ok' : 'bad');
+  box.innerHTML = ok
+    ? '✓ 拼写正确'
+    : '✗ 差一点　正确拼写：<span class="fix">' + esc(w.w) + '</span>';
 }
 
 function toggleExCn(){
@@ -1102,16 +1300,6 @@ function toggleExCn(){
     cn.hidden = true;
     hint.textContent = '轻点看译文';
   }
-}
-
-function revealDef(){
-  var q = currentQueue();
-  if(!q){ return; }
-  var w = findWord(q.id);
-  var defBox = document.getElementById('defBox');
-  document.getElementById('btnReveal').hidden = true;
-  defBox.hidden = false;
-  defBox.innerHTML = esc(w.def || '（这个词没有释义）'); 
 }
 
 function rebuildManual(){
@@ -1523,12 +1711,22 @@ function renderSet(){
   document.getElementById('setAuto').checked = S.settings.autoSpeak;
   document.getElementById('setRate').value = S.settings.rate;
   document.getElementById('rateVal').textContent = Number(S.settings.rate).toFixed(1);
+  var seg = document.getElementById('dirSeg');
+  if(seg){
+    var bs = seg.getElementsByTagName('button');
+    var dm = S.settings.dirMode || 'en';
+    for(var i = 0; i < bs.length; i++){
+      bs[i].className = (bs[i].getAttribute('data-dir') === dm) ? 'on' : '';
+    }
+  }
+  var sp = document.getElementById('setSpell');
+  if(sp){ sp.checked = !!S.settings.spell; }
   var rw = parseInt(S.settings.reward, 10) || GOAL_REWARD;
   document.getElementById('setGoalSum').textContent =
     '◆' + rw + ' · 新 ' + S.settings.dailyNew + ' / 复 ' + S.settings.dailyReview + ' ›';
   var vt = document.getElementById('verText');
   if(vt){
-    var v = '1.2.3';
+    var v = '1.3.0';
     try{ if(window.AndroidBackup && AndroidBackup.version){ v = AndroidBackup.version(); } }catch(e){}
     vt.textContent = v;
   }
@@ -1849,7 +2047,29 @@ document.getElementById('btnSpeak').addEventListener('click', function(){
   var q = currentQueue();
   if(q){ var w = findWord(q.id); if(w){ speak(w.w); } }
 });
-document.getElementById('btnReveal').addEventListener('click', revealDef);
+document.getElementById('btnReveal').addEventListener('click', toggleReveal);
+document.getElementById('btnCheck').addEventListener('click', checkSpell);
+document.getElementById('spellInput').addEventListener('keydown', function(e){
+  if(e.key === 'Enter' || e.keyCode === 13){ e.preventDefault(); checkSpell(); }
+});
+document.getElementById('dirSeg').addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('button[data-dir]') : null;
+  if(!b){ return; }
+  S.settings.dirMode = b.getAttribute('data-dir');
+  mixFlip = 0;
+  save();
+  shownId = '';
+  renderSet();
+  renderToday();
+  toast('卡片方向：' + b.textContent);
+});
+document.getElementById('setSpell').addEventListener('change', function(){
+  S.settings.spell = this.checked;
+  save();
+  shownId = '';
+  renderSet();
+  renderToday();
+});
 document.getElementById('btnOk').addEventListener('click', function(){ answer(true); });
 document.getElementById('btnNo').addEventListener('click', function(){ answer(false); });
 document.getElementById('btnRebuild').addEventListener('click', rebuildManual);
