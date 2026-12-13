@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -579,6 +579,63 @@ body.fs-3{zoom:1.26;}
   transition:opacity .2s, transform .2s;
 }
 .toast.on{opacity:1; transform:translate(-50%,0);}
+
+/* ---------- 装饰 ---------- */
+/* 页头双细线 */
+.head::after{
+  content:""; position:absolute; left:0; right:0; bottom:-4px; height:3px;
+  border-top:1px solid var(--line); border-bottom:1px solid var(--line-2); opacity:.55;
+  pointer-events:none;
+}
+/* 卡片四角 L 形角标 */
+.card{position:relative;}
+.card::before,.card::after{
+  content:""; position:absolute; width:11px; height:11px; pointer-events:none;
+  border:0 solid var(--line-2);
+}
+.card::before{left:-1px; top:-1px; border-left-width:1px; border-top-width:1px;}
+.card::after{right:-1px; bottom:-1px; border-right-width:1px; border-bottom-width:1px;}
+/* 数字格左上角小三角 */
+.hg::before, .cell::before{
+  content:""; position:absolute; left:0; top:0; width:0; height:0;
+  border-top:6px solid var(--line-2); border-right:6px solid transparent;
+  opacity:.8; pointer-events:none;
+}
+.hg, .cell{position:relative;}
+/* 区块标题后的朱点 */
+.sec-h h2::after{content:"·"; color:var(--red); margin-left:8px; opacity:.5;}
+/* 完成面板双线框 */
+.donebox{border:1px solid var(--line-2); outline:1px solid var(--line); outline-offset:3px;}
+/* 侧边栏竖排印章 */
+.drawer-seal{
+  position:absolute; right:14px; bottom:22px; writing-mode:vertical-rl;
+  font-family:var(--serif); font-size:11px; letter-spacing:.5em;
+  color:var(--muted-2); opacity:.6; pointer-events:none;
+}
+/* 词根页 */
+.root-search{display:flex; gap:8px; margin:14px 0 6px;}
+.root-search input{
+  flex:1; border:1px solid var(--line-2); background:#fff; color:var(--ink);
+  font-size:14px; padding:9px 10px;
+}
+.root-group{margin-top:18px;}
+.root-group h3{
+  font-family:var(--serif); font-weight:400; font-size:12px; color:var(--muted);
+  letter-spacing:.2em; margin:0 0 6px;
+}
+.root-item{display:flex; align-items:baseline; gap:10px; padding:9px 2px; border-bottom:1px solid var(--line);}
+.root-item b{font-family:var(--serif); font-size:15px; min-width:96px; color:var(--ink);}
+.root-item span{font-size:13px; color:var(--ink-2);}
+.root-item i{font-size:10.5px; color:var(--muted-2); font-style:normal; margin-left:auto;}
+/* 单词详情拆词 */
+.wd-parts{margin-top:14px; padding:10px 12px; border:1px dashed var(--line-2); background:var(--paper-2);}
+.wd-parts .pt{display:flex; gap:10px; flex-wrap:wrap; align-items:baseline;}
+.wd-parts b{font-family:var(--serif); font-size:14px; color:var(--ink);}
+.wd-parts em{font-style:normal; font-size:12px; color:var(--muted);}
+.wd-parts .hint{font-size:10.5px; color:var(--muted-2); margin-top:4px; display:block;}
+body[data-theme="dark"] .card::before, body[data-theme="dark"] .card::after{border-color:#3a3630;}
+body[data-theme="dark"] .hg::before, body[data-theme="dark"] .cell::before{border-top-color:#3a3630;}
+body[data-theme="dark"] .head::after{border-color:#2e2a24; opacity:.7;}
 </style>
 </head>
 <body>
@@ -738,6 +795,7 @@ body.fs-3{zoom:1.26;}
       <div class="wd-ex" id="wdEx"></div>
       <div class="wd-excn" id="wdExCn"></div>
       <div class="wd-extra" id="wdExtra"></div>
+      <div class="wd-parts" id="wdParts" hidden></div>
       <div class="wd-meta" id="wdMeta"></div>
       <div class="btns2" style="margin-top:18px">
         <button class="btn" id="wdSay">发音</button>
@@ -805,6 +863,14 @@ body.fs-3{zoom:1.26;}
         <button class="btn" id="dictGo" style="flex:0 0 84px; height:44px">查</button>
       </div>
       <div class="dict-out" id="dictOut"></div>
+    </section>
+
+    <!-- ============ 词根 ============ -->
+    <section class="view" id="view-roots">
+      <div class="root-search">
+        <input type="text" id="rootInput" placeholder="搜词根 / 前缀 / 后缀" autocomplete="off" spellcheck="false">
+      </div>
+      <div id="rootOut"></div>
     </section>
 
     <!-- ============ 设置 ============ -->
@@ -881,6 +947,15 @@ body.fs-3{zoom:1.26;}
         </div>
       </div>
       <div class="sec">
+        <div class="sec-h"><h2>提醒</h2></div>
+        <div class="rows">
+          <div class="row"><div class="k">每日提醒</div>
+            <label class="sw"><input type="checkbox" id="setRemind"><i></i></label></div>
+          <div class="row"><div class="k">提醒时间</div>
+            <input type="time" id="setRemindTime" value="20:00" style="border:1px solid var(--line-2);background:#fff;color:var(--ink);font-family:var(--serif);font-size:14px;padding:5px 6px"></div>
+        </div>
+      </div>
+      <div class="sec">
         <div class="sec-h"><h2>数据</h2></div>
         <div class="btns2" style="margin-top:12px">
           <button class="btn" id="btnExport">导出备份</button>
@@ -912,10 +987,12 @@ body.fs-3{zoom:1.26;}
     <button data-route="books">词书</button>
     <button data-route="wrong">单词</button>
     <button data-route="dict">查词</button>
+    <button data-route="roots">词根</button>
     <button data-route="stats">统计</button>
     <button data-route="set">设置</button>
   </nav>
   <div class="drawer-foot" id="drawerFoot"></div>
+  <div class="drawer-seal">白塔单词</div>
 </aside>
 
 <!-- ============ 子页面：今日目标与奖励 ============ -->
@@ -2559,12 +2636,26 @@ function renderSet(){
   var sp = document.getElementById('setSpell');
   if(sp){ sp.checked = !!S.settings.spell; }
   renderQuizSeg();
+  var remOn = false, remTime = '20:00';
+  try{
+    if(window.AndroidBackup && AndroidBackup.reminderState){
+      var stt = String(AndroidBackup.reminderState()).split(',');
+      remOn = stt[0] === '1';
+      var hh = parseInt(stt[1], 10), mm = parseInt(stt[2], 10);
+      if(!isNaN(hh) && !isNaN(mm)){ remTime = (hh < 10 ? '0' + hh : hh) + ':' + (mm < 10 ? '0' + mm : mm); }
+    }
+  }catch(e){}
+  var rsw = document.getElementById('setRemind');
+  var rti = document.getElementById('setRemindTime');
+  if(rsw){ rsw.checked = remOn; }
+  if(rti){ rti.value = remTime; }
+
   var rw = parseInt(S.settings.reward, 10) || GOAL_REWARD;
   document.getElementById('setGoalSum').textContent =
     '◆' + rw + ' · 新 ' + S.settings.dailyNew + ' / 复 ' + S.settings.dailyReview + ' ›';
   var vt = document.getElementById('verText');
   var dv = document.getElementById('drawerVer');
-  var v = '1.6.0';
+  var v = '1.9.0';
   try{ if(window.AndroidBackup && AndroidBackup.version){ v = AndroidBackup.version(); } }catch(e){}
   if(vt){ vt.textContent = v; }
   if(dv){ dv.textContent = 'v' + v; }
@@ -2756,10 +2847,10 @@ function renderAll(){
 }
 
 /* ---------------- 路由 ---------------- */
-var ROUTES = ['home', 'study', 'books', 'book', 'word', 'wrong', 'stats', 'dict', 'set'];
+var ROUTES = ['home', 'study', 'books', 'book', 'word', 'wrong', 'stats', 'dict', 'roots', 'set'];
 var TITLES = {
   home: '今日', study: '背单词', books: '词书', book: '词书详情',
-  word: '单词', wrong: '单词', stats: '统计', dict: '查词', set: '设置'
+  word: '单词', wrong: '单词', stats: '统计', dict: '查词', roots: '词根', set: '设置'
 };
 var route = 'home';
 var routeData = {};
@@ -2802,6 +2893,7 @@ function renderRoute(){
   else if(route === 'wrong'){ renderWrong(); }
   else if(route === 'stats'){ renderStats(); }
   else if(route === 'dict'){ renderDict(); }
+  else if(route === 'roots'){ renderRoots(); }
   else if(route === 'set'){ renderSet(); }
   updateDrawer();
 }
@@ -2927,6 +3019,131 @@ function renderWord(){
   document.getElementById('wdMeta').innerHTML =
     '状态：' + stage + '<br>答对 ' + (w.correct || 0) + ' 次 · 答错 ' + (w.wrong || 0) + ' 次 · 模糊 ' + (w.fuzzy || 0) + ' 次<br>上次学习：' + last;
   document.getElementById('wdMaster').textContent = w.mastered ? '取消标熟' : '标熟';
+  var pbox = document.getElementById('wdParts');
+  if(pbox){
+    var ph = partsHtml(w.w || '');
+    pbox.innerHTML = ph;
+    pbox.hidden = !ph;
+  }
+}
+
+/* ---------------- 词根词缀（内置精选表，仅供参考） ---------------- */
+var ROOT_DB = {
+  pre: [
+    ['ab-','离开；相反'], ['ad-','向；靠近'], ['ante-','前'], ['anti-','反；抗'],
+    ['auto-','自己'], ['bene-','好'], ['circum-','环绕'], ['co-/com-/con-','共同'],
+    ['contra-','相反'], ['de-','向下；去除'], ['dis-','否定；分开'], ['ex-/e-','出；向外'],
+    ['extra-','额外'], ['fore-','前'], ['hyper-','过度'], ['in-/im-','不；进入'],
+    ['inter-','之间'], ['intro-','向内'], ['macro-','大'], ['micro-','小'],
+    ['mono-','单一'], ['multi-','多'], ['non-','非'], ['over-','过度'],
+    ['peri-','周围'], ['poly-','多'], ['post-','后'], ['pre-','前'],
+    ['pro-','向前'], ['re-','再；回'], ['semi-','半'], ['sub-','下；次'],
+    ['super-','上；超'], ['tele-','远'], ['trans-','跨越'], ['tri-','三'],
+    ['un-','不'], ['under-','下；不足'], ['uni-','一']
+  ],
+  root: [
+    ['spect','看'], ['port','拿；运'], ['dict','说'], ['duc/duct','引导'],
+    ['struct','建造'], ['scrib/script','写'], ['fer','带；拿'], ['mit/miss','送'],
+    ['graph','写；画'], ['log','说；学科'], ['bio','生命'], ['geo','地'],
+    ['chron','时间'], ['phon','声音'], ['vis/vid','看'], ['aud','听'],
+    ['cap/cept','拿；抓'], ['cred','相信'], ['form','形状'], ['gen','产生'],
+    ['grad/gress','走；步'], ['ject','投；扔'], ['man','手'], ['min','小'],
+    ['mot/mob','动'], ['ped','脚'], ['pel/puls','推'], ['pos/pon','放'],
+    ['prim','第一'], ['rupt','断'], ['sent/sens','感觉'], ['sequ','跟随'],
+    ['serv','服务'], ['sist/sta','站'], ['tract','拉'], ['vac','空'],
+    ['ven/vent','来'], ['vert/vers','转'], ['voc','声音'], ['cur','跑'],
+    ['fin','结束'], ['leg','读；法'], ['liter','文字'], ['magn','大'],
+    ['mar','海'], ['memor','记忆'], ['nat','出生'], ['nov','新'],
+    ['opt','看'], ['phil','爱'], ['photo','光'], ['psych','心'],
+    ['sci','知'], ['spir','呼吸'], ['temp','时间'], ['terr','地'],
+    ['therm','热'], ['vit','生命'], ['volv','卷；转'], ['scop','看']
+  ],
+  suf: [
+    ['-able','能…的'], ['-al','…的'], ['-ance/-ence','名词：状态'], ['-ant/-ent','人；…的'],
+    ['-ary','…的；场所'], ['-ate','动词：使…'], ['-ation','名词：动作'], ['-cy','名词：状态'],
+    ['-dom','名词：领域'], ['-en','动词：使…'], ['-er/-or','人；物'], ['-ful','充满…的'],
+    ['-hood','名词：身份'], ['-ic','…的'], ['-ify','动词：使…'], ['-ing','名词：动作'],
+    ['-ion','名词：动作'], ['-ish','略…的'], ['-ism','名词：主义'], ['-ist','名词：人'],
+    ['-ity','名词：性质'], ['-ive','…的'], ['-ize','动词：使…化'], ['-less','无…的'],
+    ['-ly','副词'], ['-ment','名词'], ['-ness','名词：性质'], ['-ous','多…的'],
+    ['-ship','名词：关系'], ['-sion/-tion','名词'], ['-ty','名词：性质'], ['-ure','名词'],
+    ['-ward','向…'], ['-y','…的；名词']
+  ]
+};
+
+function splitWord(word){
+  var w = String(word || '').toLowerCase().replace(/[^a-z]/g, '');
+  if(w.length < 4){ return []; }
+  var hits = [];
+  function add(kind, key, zh){
+    hits.push({ kind: kind, key: key, zh: zh, len: key.replace(/[\/-]/g, '').length });
+  }
+  for(var i = 0; i < ROOT_DB.pre.length; i++){
+    var variants = ROOT_DB.pre[i][0].replace(/-$/, '').split('/');
+    for(var a = 0; a < variants.length; a++){
+      var v = variants[a];
+      if(v.length >= 2 && w.indexOf(v) === 0 && w.length >= v.length + 3){
+        add('pre', ROOT_DB.pre[i][0], ROOT_DB.pre[i][1]); break;
+      }
+    }
+  }
+  for(var j = 0; j < ROOT_DB.suf.length; j++){
+    var sv = ROOT_DB.suf[j][0].replace(/^-/, '').split('/');
+    for(var b = 0; b < sv.length; b++){
+      var u = sv[b];
+      if(u.length >= 2 && w.length >= u.length + 3 && w.slice(-u.length) === u){
+        add('suf', ROOT_DB.suf[j][0], ROOT_DB.suf[j][1]); break;
+      }
+    }
+  }
+  for(var k = 0; k < ROOT_DB.root.length; k++){
+    var rv = ROOT_DB.root[k][0].split('/');
+    for(var c = 0; c < rv.length; c++){
+      var t = rv[c];
+      if(t.length >= 3 && w.indexOf(t) >= 0 && w.length >= t.length + 2){
+        add('root', ROOT_DB.root[k][0], ROOT_DB.root[k][1]); break;
+      }
+    }
+  }
+  hits.sort(function(x, y){ return y.len - x.len; });
+  var picked = [], kinds = {};
+  for(var m = 0; m < hits.length && picked.length < 3; m++){
+    if(kinds[hits[m].kind]){ continue; }
+    kinds[hits[m].kind] = 1;
+    picked.push(hits[m]);
+  }
+  return picked;
+}
+
+function partsHtml(word){
+  var hits = splitWord(word);
+  if(!hits.length){ return ''; }
+  var h = '<div class="pt">';
+  for(var i = 0; i < hits.length; i++){
+    h += '<b>' + esc(hits[i].key) + '</b><em>' + esc(hits[i].zh) + '</em>';
+  }
+  h += '</div><span class="hint">拆词仅供参考，不一定符合词源。</span>';
+  return h;
+}
+
+function renderRoots(){
+  var box = document.getElementById('rootOut');
+  if(!box){ return; }
+  var qi = document.getElementById('rootInput');
+  var q = String(qi ? qi.value : '').trim().toLowerCase();
+  var groups = [['pre', '前缀'], ['root', '词根'], ['suf', '后缀']];
+  var html = '';
+  for(var g = 0; g < groups.length; g++){
+    var list = ROOT_DB[groups[g][0]], rows = '';
+    for(var i = 0; i < list.length; i++){
+      var k = list[i][0], zh = list[i][1];
+      if(q && k.toLowerCase().indexOf(q) < 0 && zh.indexOf(q) < 0){ continue; }
+      rows += '<div class="root-item"><b>' + esc(k) + '</b><span>' + esc(zh) + '</span></div>';
+    }
+    if(rows){ html += '<div class="root-group"><h3>' + groups[g][1] + '</h3>' + rows + '</div>'; }
+  }
+  if(!html){ html = '<div class="empty">没有匹配的词根。</div>'; }
+  box.innerHTML = html;
 }
 
 /* ---------------- CSV ---------------- */
@@ -3167,6 +3384,33 @@ document.getElementById('quizOpts').addEventListener('click', function(e){
   if(!b){ return; }
   pickOption(parseInt(b.getAttribute('data-oi'), 10));
 });
+
+/* 每日提醒 */
+document.getElementById('setRemind').addEventListener('change', function(){
+  var on = this.checked;
+  var t = document.getElementById('setRemindTime').value || '20:00';
+  var p = t.split(':');
+  var hh = parseInt(p[0], 10) || 20, mm = parseInt(p[1], 10) || 0;
+  if(!window.AndroidBackup || !AndroidBackup.setReminder){
+    toast('网页版不支持提醒');
+    this.checked = false;
+    return;
+  }
+  var r = 'on';
+  try{ r = AndroidBackup.setReminder(on, hh, mm); }catch(e){ r = 'error'; }
+  if(r === 'no_perm'){ toast('已开启，请在系统设置里允许通知'); }
+  else if(r === 'on'){ toast('每天 ' + (hh < 10 ? '0' + hh : hh) + ':' + (mm < 10 ? '0' + mm : mm) + ' 提醒'); }
+  else if(on){ toast('提醒设置失败'); }
+});
+document.getElementById('setRemindTime').addEventListener('change', function(){
+  var sw = document.getElementById('setRemind');
+  if(!sw.checked){ return; }
+  var p = (this.value || '20:00').split(':');
+  var hh = parseInt(p[0], 10) || 20, mm = parseInt(p[1], 10) || 0;
+  try{ if(window.AndroidBackup && AndroidBackup.setReminder){ AndroidBackup.setReminder(true, hh, mm); } }catch(e){}
+});
+document.getElementById('rootInput').addEventListener('input', renderRoots);
+
 document.getElementById('btnOk').addEventListener('click', function(){ answer('ok'); });
 document.getElementById('btnNo').addEventListener('click', function(){ answer('no'); });
 document.getElementById('btnFuzzy').addEventListener('click', function(){ answer('fuzzy'); });

@@ -42,11 +42,15 @@ public class MainActivity extends Activity {
     private static final String SCHED_PKG = "com.dsh.schedule";
     private static final String SCHED_ACTION = "com.dsh.schedule.reward.ADD_COIN";
     private static final String SCHED_PERM = "com.dsh.schedule.permission.REWARD";
+    public static final String ACTION_REMIND = "com.dsh.vocab.REMIND";
+    private static final String REM_PREFS = "vocab_reminder";
+    private static final int REQ_NOTIFY = 3001;
 
     private WebView webView;
     private TextToSpeech tts;
     private boolean ttsReady = false;
     private String pendingJson = null;
+    private boolean pendingReminder = false;
 
     /** 同步键值存储，数据落在 SharedPreferences，避免 file:// 下 localStorage 不稳定。 */
     public static class Store {
@@ -320,6 +324,72 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             return "?";
         }
+    }
+
+    /* ---------------- 每日提醒 ---------------- */
+
+    /** on=是否开启，hour/minute=每天几点。返回实际状态：on / off / no_perm。 */
+    @JavascriptInterface
+    public String setReminder(boolean on, int hour, int minute) {
+        SharedPreferences sp = getSharedPreferences(REM_PREFS, MODE_PRIVATE);
+        sp.edit().putBoolean("on", on).putInt("hour", hour).putInt("minute", minute).apply();
+        if (!on) {
+            cancelReminder();
+            return "off";
+        }
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            pendingReminder = true;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_NOTIFY);
+                }
+            });
+            scheduleReminder(hour, minute);
+            return "no_perm";
+        }
+        scheduleReminder(hour, minute);
+        return "on";
+    }
+
+    private void scheduleReminder(int hour, int minute) {
+        android.app.AlarmManager am = (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
+        if (am == null) {
+            return;
+        }
+        Intent i = new Intent(ACTION_REMIND).setClass(this, ReminderReceiver.class);
+        android.app.PendingIntent pi = android.app.PendingIntent.getBroadcast(
+                this, 0, i,
+                Build.VERSION.SDK_INT >= 23 ? android.app.PendingIntent.FLAG_IMMUTABLE : 0);
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.set(java.util.Calendar.HOUR_OF_DAY, hour);
+        c.set(java.util.Calendar.MINUTE, minute);
+        c.set(java.util.Calendar.SECOND, 0);
+        if (c.getTimeInMillis() <= System.currentTimeMillis()) {
+            c.add(java.util.Calendar.DAY_OF_YEAR, 1);
+        }
+        am.setInexactRepeating(android.app.AlarmManager.RTC_WAKEUP, c.getTimeInMillis(),
+                android.app.AlarmManager.INTERVAL_DAY, pi);
+    }
+
+    private void cancelReminder() {
+        android.app.AlarmManager am = (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
+        if (am == null) {
+            return;
+        }
+        Intent i = new Intent(ACTION_REMIND).setClass(this, ReminderReceiver.class);
+        android.app.PendingIntent pi = android.app.PendingIntent.getBroadcast(
+                this, 0, i,
+                Build.VERSION.SDK_INT >= 23 ? android.app.PendingIntent.FLAG_IMMUTABLE : 0);
+        am.cancel(pi);
+    }
+
+    /** 页面读取当前提醒设置，格式 on,hour,minute。 */
+    @JavascriptInterface
+    public String reminderState() {
+        SharedPreferences sp = getSharedPreferences(REM_PREFS, MODE_PRIVATE);
+        return (sp.getBoolean("on", false) ? "1" : "0") + "," + sp.getInt("hour", 20) + "," + sp.getInt("minute", 0);
     }
 
     /** 在线查词：有道 suggest（无 key），返回原始 JSON，页面自己解析。 */
