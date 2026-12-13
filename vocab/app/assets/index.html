@@ -16,6 +16,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{margin:0;padding:0;}
+[hidden]{display:none !important;}
 body{
   background:var(--paper); color:var(--ink);
   font-family:var(--sans); font-size:15px; line-height:1.7;
@@ -340,6 +341,31 @@ body::before{
   font-family:var(--sans); font-size:14px; padding:8px 10px; margin-bottom:14px;
 }
 
+/* ---------- 折叠区 / 日详情 ---------- */
+.fold-head{
+  display:flex; align-items:center; gap:10px;
+  border-top:1px solid var(--line); padding:12px 2px; cursor:pointer;
+}
+.fold-head span{
+  flex:1; font-family:var(--serif); font-size:14px; letter-spacing:.16em; color:var(--ink-2);
+}
+.fold-head small{font-size:11px; color:var(--muted); letter-spacing:.04em;}
+.fold-head i{font-style:normal; color:var(--muted-2); font-size:15px; transition:transform .2s;}
+.fold-head.on i{transform:rotate(90deg);}
+.mini-say{
+  width:28px; height:28px; flex:none; margin-left:6px;
+  border:1px solid var(--line-2); background:transparent; color:var(--ink-2);
+  font-size:13px; line-height:1; cursor:pointer;
+}
+.mini-say:active{background:var(--paper-3);}
+.day-rows{border-top:1px solid var(--line); margin-bottom:14px;}
+.day-row{
+  display:flex; align-items:center; justify-content:space-between;
+  border-bottom:1px solid var(--line); padding:9px 2px;
+  font-size:13.5px; color:var(--ink-2);
+}
+.day-row b{font-family:var(--serif); font-weight:400; color:var(--ink);}
+
 /* ---------- 月历 ---------- */
 .cal-head{display:flex; align-items:center; gap:8px; margin:4px 0 10px;}
 .cal-title{
@@ -592,12 +618,17 @@ body::before{
       <div class="btns2">
         <button class="btn" id="btnImport">导入 CSV 词书</button>
       </div>
-      <div class="sec">
-        <div class="sec-h"><h2>内置词书</h2><span class="n">点一下导入</span></div>
-        <div class="btns2" id="builtinBtns" style="margin-top:10px; flex-wrap:wrap; gap:8px"></div>
-      </div>
-      <div class="tiny">
+      <button class="link" id="btnCsvHint" style="margin-top:8px">CSV 格式说明 ›</button>
+      <div class="tiny" id="csvHint" hidden style="margin-top:6px">
         首行为表头，列顺序：单词、音标、释义、例句、例句译文（第 5 列可省略）。UTF-8 编码，逗号或制表符分隔，字段可用双引号包裹。
+      </div>
+      <div class="sec">
+        <div class="fold-head" id="builtinHead">
+          <span>内置词书</span>
+          <small>3 本 · 点一下导入</small>
+          <i id="builtinArrow">›</i>
+        </div>
+        <div class="btns2" id="builtinBtns" hidden style="margin-top:10px; flex-wrap:wrap; gap:8px"></div>
       </div>
     </section>
 
@@ -660,24 +691,16 @@ body::before{
         <div class="grid">
           <div class="cell"><div class="k">新词</div><div class="v" id="stTodayNew">0<small>词</small></div></div>
           <div class="cell"><div class="k">复习</div><div class="v" id="stTodayReview">0<small>词</small></div></div>
-          <div class="cell"><div class="k">今日正答率</div><div class="v red" id="stTodayRate">0<small>%</small></div></div>
-          <div class="cell"><div class="k">今日错答</div><div class="v" id="stTodayWrong">0<small>次</small></div></div>
         </div>
       </div>
       <div class="sec">
         <div class="sec-h"><h2>累计</h2></div>
         <div class="grid">
           <div class="cell"><div class="k">连续打卡</div><div class="v red" id="stStreak">0<small>天</small></div></div>
-          <div class="cell"><div class="k">累计正答率</div><div class="v" id="stRate">0<small>%</small></div></div>
           <div class="cell"><div class="k">本轮已学</div><div class="v" id="stLearned">0<small>词</small></div></div>
           <div class="cell"><div class="k">已标熟</div><div class="v" id="stMastered">0<small>词</small></div></div>
           <div class="cell"><div class="k">词表词数</div><div class="v" id="stTotal">0<small>词</small></div></div>
-          <div class="cell"><div class="k">错词本</div><div class="v" id="stWrong">0<small>词</small></div></div>
         </div>
-      </div>
-      <div class="sec">
-        <div class="sec-h"><h2>最近七天</h2><span class="n" id="stWeekSum"></span></div>
-        <div class="bars" id="bars"></div>
       </div>
       <div class="sec">
         <div class="sec-h"><h2>月历</h2><span class="n" id="calSum"></span></div>
@@ -688,7 +711,6 @@ body::before{
         </div>
         <div class="cal-week" id="calWeek"></div>
         <div class="cal-grid" id="calGrid"></div>
-        <div class="tiny" style="margin-top:10px">朱底 = 当天完成了今日目标；格子右下小字是当天过词量。</div>
       </div>
     </section>
 
@@ -698,7 +720,7 @@ body::before{
         <div class="sec-h"><h2>今日目标与奖励</h2></div>
         <div class="rows">
           <div class="row" id="rowOpenGoal" style="cursor:pointer">
-            <div class="k">奖励 / 每日任务<small>完成今日目标可得多少星币，每天背多少</small></div>
+            <div class="k">奖励 / 每日任务<small>奖励多少星币，每天背多少</small></div>
             <span class="st" id="setGoalSum">›</span>
           </div>
         </div>
@@ -739,12 +761,8 @@ body::before{
         <div class="btns2" style="margin-top:10px">
           <button class="btn" id="btnRebuild">重新安排今日任务</button>
         </div>
-        <div class="tiny" id="storageTip"></div>
       </div>
-      <div class="tiny" style="margin-top:22px">
-        白塔单词 · <span id="verText">—</span> · 完成今日目标，计划表加星币（每天一次）<br>
-        奖励多少、每天背多少，在「今日目标与奖励」里调；复习是固定的：新词第二天复习一次，整本过完一轮再从头开始。
-      </div>
+      <div class="tiny" style="margin-top:22px">白塔单词 · <span id="verText">—</span></div>
     </section>
   </main>
 </div>
@@ -787,10 +805,6 @@ body::before{
           <input type="number" id="goalReward" min="1" max="100" inputmode="numeric">
           <span class="unit">星币</span>
         </div>
-        <div class="row">
-          <div class="k">今天<small>今日目标是否已达成</small></div>
-          <span class="st" id="goalState">—</span>
-        </div>
       </div>
     </div>
 
@@ -802,18 +816,11 @@ body::before{
         <div class="row"><div class="k">复习数量<small>每天最多复习多少个</small></div>
           <input type="number" id="goalReview" min="0" max="300" inputmode="numeric"></div>
       </div>
-      <div class="tiny">两个都填 0 时，今天没有任务，也就不会触发奖励。</div>
     </div>
 
     <div class="sec">
-      <div class="sec-h"><h2>复习节奏</h2><span class="n">固定</span></div>
-      <div class="rows">
-        <div class="row"><div class="k">新词<small>当天学，第二天复习一次</small></div><span class="st">次日复习</span></div>
-        <div class="row"><div class="k">答错<small>进错词本，当天稍后再来一次</small></div><span class="st">10 分钟后</span></div>
-        <div class="row"><div class="k">复习通过<small>这个词本轮就算过了</small></div><span class="st">本轮完成</span></div>
-        <div class="row"><div class="k">一轮结束<small>整本过完，自动从第一课开始下一轮</small></div><span class="st" id="goalRound">—</span></div>
-      </div>
-      <div class="tiny">答错不会打断进度；标熟（右上角「熟」）的词不再出现在新词和复习里，后续每一轮也跳过。</div>
+      <div class="sec-h"><h2>复习节奏</h2><span class="n" id="goalRound">—</span></div>
+      <div class="tiny">新词次日复习 · 复习通过即本轮完成 · 整本过完自动下一轮</div>
     </div>
   </div>
 </div>
@@ -825,6 +832,17 @@ body::before{
     <div class="sheet-list" id="sheetList"></div>
     <div class="mask-acts">
       <button class="btn" id="sheetNo">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 弹层：某一天的详情 ============ -->
+<div class="mask" id="dayBox" hidden>
+  <div class="panel">
+    <p id="dayTitle"></p>
+    <div class="day-rows" id="dayRows"></div>
+    <div class="mask-acts">
+      <button class="btn" id="dayClose">关闭</button>
     </div>
   </div>
 </div>
@@ -1199,7 +1217,6 @@ function answer(mode){
     if((w.tries || 1) < 3){
       var pos = Math.min(arr.length, 3);
       arr.splice(pos, 0, w.id);
-      toast('稍后再考一次：' + (w.w || ''));
     } else {
       toast('这个词今天先放过，明天再来');
     }
@@ -1227,7 +1244,6 @@ function skipWord(){
   if(i >= 0){ arr.splice(i, 1); arr.push(q.id); }
   save();
   renderStudy();
-  toast('已挪到后面');
 }
 
 /** 标熟：这个词不再出现（新词、复习、以后每一轮都跳过），同时移出错词本 */
@@ -1373,9 +1389,7 @@ function renderHome(){
   var ds = dayStat(t);
   var rate = pct(ds.correct, ds.correct + ds.wrong);
   var streak = (S.stats.lastGoalDay === t || S.stats.lastGoalDay === addDay(t, -1)) ? (S.stats.streak || 0) : 0;
-  stats.innerHTML = '今日已背 <b>' + (S.daily.doneNew + S.daily.doneReview) + '</b> 词'
-    + ' · 正答率 <b>' + rate + '%</b>'
-    + ' · 连续 <b>' + streak + '</b> 天';
+  stats.innerHTML = '连续打卡 <b>' + streak + '</b> 天';
 
   var q = currentQueue();
   if(q){ btn.textContent = '开 始 背 词'; btn.className = 'big-btn'; }
@@ -1816,7 +1830,8 @@ function renderWrong(){
     html += '<li class="w-item' + (openWrongId === w.id ? ' open' : '') + '" data-id="' + w.id + '">'
       + '<div class="w-head" data-act="toggleWrong" data-id="' + w.id + '">'
       + '<span class="w">' + esc(w.w) + '</span>'
-      + '<span class="m">错 ' + w.wrong + ' 次 · 第 ' + w.stage + ' 阶</span></div>'
+      + '<span class="m">错 ' + w.wrong + ' 次 · 第 ' + w.stage + ' 阶</span>'
+      + '<button class="mini-say" data-act="wSay" data-id="' + w.id + '" aria-label="发音">♪</button></div>'
       + '<div class="w-body">'
       + '<div class="dd">' + esc(w.def || '（无释义）') + '</div>'
       + (w.ex ? '<div class="ee">' + esc(w.ex) + '</div>' : '')
@@ -1826,7 +1841,6 @@ function renderWrong(){
       + '<div class="w-acts">'
       + '<button class="btn btn-no" data-act="wNo" data-id="' + w.id + '">还是不认识</button>'
       + '<button class="btn btn-ok" data-act="wOk" data-id="' + w.id + '">认识了</button>'
-      + '<button class="btn" data-act="wSay" data-id="' + w.id + '">发音</button>'
       + '</div></div></li>';
   }
   ul.innerHTML = html;
@@ -1834,9 +1848,8 @@ function renderWrong(){
   document.getElementById('wrongCount').textContent = all.length ? (all.length + ' 词') : '';
   var hint = document.getElementById('wrongHint');
   if(hint){
-    hint.textContent = inGroup
-      ? ('当前只显示「' + groupName(b, wrongFilter) + '」里的词。')
-      : '点开一个词可以看释义并单独重学；答对即从错词本移出。';
+    hint.textContent = inGroup ? ('当前只显示「' + groupName(b, wrongFilter) + '」里的词。') : '';
+    hint.hidden = !inGroup;
   }
 }
 
@@ -1949,11 +1962,6 @@ function renderStats(){
   var ds = dayStat(t);
   document.getElementById('stTodayNew').innerHTML = ds.new + '<small>词</small>';
   document.getElementById('stTodayReview').innerHTML = ds.review + '<small>词</small>';
-  document.getElementById('stTodayRate').innerHTML = pct(ds.correct, ds.correct + ds.wrong) + '<small>%</small>';
-  document.getElementById('stTodayWrong').innerHTML = ds.wrong + '<small>次</small>';
-
-  var total = S.stats.totalCorrect + S.stats.totalWrong;
-  document.getElementById('stRate').innerHTML = pct(S.stats.totalCorrect, total) + '<small>%</small>';
 
   var streak = 0;
   if(S.stats.lastGoalDay === t || S.stats.lastGoalDay === addDay(t, -1)){
@@ -1974,31 +1982,6 @@ function renderStats(){
   document.getElementById('stLearned').innerHTML = learned + '<small>词</small>';
   document.getElementById('stMastered').innerHTML = mastered + '<small>词</small>';
   document.getElementById('stTotal').innerHTML = (b ? b.words.length : 0) + '<small>词</small>';
-  document.getElementById('stWrong').innerHTML = bad + '<small>词</small>';
-
-  // 最近 7 天
-  var sums = [];
-  var max = 1;
-  for(var k = 6; k >= 0; k--){
-    var dd = addDay(t, -k);
-    var g = S.stats.days[dd] || { new: 0, review: 0 };
-    var s2 = (parseInt(g.new, 10) || 0) + (parseInt(g.review, 10) || 0);
-    if(s2 > max){ max = s2; }
-    sums.push({ day: dd, n: s2 });
-  }
-  var total7 = 0;
-  var bh = '';
-  for(var m = 0; m < sums.length; m++){
-    total7 += sums[m].n;
-    var p2 = Math.round(sums[m].n * 100 / max);
-    var dt = parseDay(sums[m].day);
-    bh += '<div class="bcol' + (m === sums.length - 1 ? ' today' : '') + '">'
-      + '<div class="btrack"><i style="height:' + p2 + '%"></i></div>'
-      + '<b>' + sums[m].n + '</b>'
-      + '<span>' + (m === sums.length - 1 ? '今天' : '周' + WEEK[dt.getDay()]) + '</span></div>';
-  }
-  document.getElementById('bars').innerHTML = bh;
-  document.getElementById('stWeekSum').textContent = '共 ' + total7 + ' 词';
 
   // 月历
   calInit();
@@ -2025,13 +2008,10 @@ function renderSet(){
     '◆' + rw + ' · 新 ' + S.settings.dailyNew + ' / 复 ' + S.settings.dailyReview + ' ›';
   var vt = document.getElementById('verText');
   var dv = document.getElementById('drawerVer');
-  var v = '1.4.0';
+  var v = '1.5.0';
   try{ if(window.AndroidBackup && AndroidBackup.version){ v = AndroidBackup.version(); } }catch(e){}
   if(vt){ vt.textContent = v; }
   if(dv){ dv.textContent = 'v' + v; }
-  document.getElementById('storageTip').textContent = window.AndroidStore
-    ? '数据保存在本机（共享存储），卸载即清除。建议定期导出备份。'
-    : '数据保存在浏览器本地存储，清理浏览器数据会丢失。建议定期导出备份。';
 }
 
 /* ---------------- 月历 ---------------- */
@@ -2081,12 +2061,39 @@ function renderCal(){
     if(n > 0){ cls += ' has'; }
     if(gd[day]){ cls += ' done'; doneCnt++; }
     if(day === today){ cls += ' today'; }
-    html += '<div class="' + cls + '"><span>' + d + '</span>'
+    html += '<div class="' + cls + '" data-day="' + day + '"><span>' + d + '</span>'
       + (n > 0 ? '<b class="m">' + n + '</b>' : '') + '</div>';
     sum += n;
   }
   document.getElementById('calGrid').innerHTML = html;
   document.getElementById('calSum').textContent = sum > 0 ? ('共 ' + sum + ' 词 · 达标 ' + doneCnt + ' 天') : '';
+}
+
+/* 点日期看当天详情 */
+function openDay(day){
+  if(!day){ return; }
+  var d = parseDay(day);
+  var st = S.stats.days[day];
+  var gd = (S.stats.goalDays || {})[day];
+  var nw = st ? (parseInt(st.new, 10) || 0) : 0;
+  var rv = st ? (parseInt(st.review, 10) || 0) : 0;
+  var ok = st ? (parseInt(st.correct, 10) || 0) : 0;
+  var no = st ? (parseInt(st.wrong, 10) || 0) : 0;
+  var future = day > todayStr();
+
+  document.getElementById('dayTitle').textContent =
+    (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 · 周' + WEEK[d.getDay()];
+  var html = '';
+  if(future){
+    html = '<div class="tiny" style="text-align:center;padding:14px 0">还没到这一天</div>';
+  } else {
+    html += '<div class="day-row"><span>新词</span><b>' + nw + ' 词</b></div>';
+    html += '<div class="day-row"><span>复习</span><b>' + rv + ' 词</b></div>';
+    html += '<div class="day-row"><span>答对 / 答错</span><b>' + ok + ' / ' + no + '</b></div>';
+    html += '<div class="day-row"><span>今日目标</span><b>' + (gd ? '已完成' : (nw + rv > 0 ? '未完成' : '没有任务')) + '</b></div>';
+  }
+  document.getElementById('dayRows').innerHTML = html;
+  document.getElementById('dayBox').hidden = false;
 }
 
 /* ---------------- 目标与奖励页 ---------------- */
@@ -2095,16 +2102,6 @@ function renderGoal(){
   document.getElementById('goalReward').value = st.reward;
   document.getElementById('goalNew').value = st.dailyNew;
   document.getElementById('goalReview').value = st.dailyReview;
-
-  var sent = !!S.daily.goalSent;
-  var el = document.getElementById('goalState');
-  if(sent){
-    el.textContent = '已完成 · 已发 +' + (parseInt(st.reward, 10) || GOAL_REWARD);
-    el.className = 'st ok';
-  } else {
-    el.textContent = '未完成';
-    el.className = 'st';
-  }
 
   var b = curBook();
   var rEl = document.getElementById('goalRound');
@@ -2733,6 +2730,28 @@ document.getElementById('btnExCn').addEventListener('click', toggleExCn);
 /* ---------- 月历翻页 ---------- */
 document.getElementById('calPrev').addEventListener('click', function(){ calShift(-1); });
 document.getElementById('calNext').addEventListener('click', function(){ calShift(1); });
+document.getElementById('calGrid').addEventListener('click', function(e){
+  var c = e.target.closest ? e.target.closest('[data-day]') : null;
+  if(c){ openDay(c.getAttribute('data-day')); }
+});
+document.getElementById('dayClose').addEventListener('click', function(){
+  document.getElementById('dayBox').hidden = true;
+});
+document.getElementById('dayBox').addEventListener('click', function(e){
+  if(e.target === this){ this.hidden = true; }
+});
+
+/* ---------- 折叠：内置词书 / CSV 说明 ---------- */
+document.getElementById('builtinHead').addEventListener('click', function(){
+  var body = document.getElementById('builtinBtns');
+  body.hidden = !body.hidden;
+  this.className = 'fold-head' + (body.hidden ? '' : ' on');
+});
+document.getElementById('btnCsvHint').addEventListener('click', function(){
+  var box = document.getElementById('csvHint');
+  box.hidden = !box.hidden;
+  this.textContent = box.hidden ? 'CSV 格式说明 ›' : '收起说明';
+});
 
 /* ---------- 列表选择 / 输入弹层 ---------- */
 document.getElementById('sheetList').addEventListener('click', function(e){

@@ -122,6 +122,16 @@ ok(S.stats.goalDays[todayStr()] === true, '月历记录达标');
 ok(S.stats.streak === 1, '连续打卡 1 天');
 ok(els['doneWrap'].hidden === false, '背词页显示完成面板');
 
+console.log('6b) 月历点日期看当天');
+openDay(todayStr());
+ok(els['dayBox'].hidden === false, '点日期弹出当天详情');
+ok(String(els['dayRows'].innerHTML).indexOf('新词') >= 0, '详情里有新词');
+ok(String(els['dayRows'].innerHTML).indexOf('已完成') >= 0, '详情里标出目标已完成');
+els['dayBox'].hidden = true;
+openDay(addDay(todayStr(), 3));
+ok(String(els['dayRows'].innerHTML).indexOf('还没到这一天') >= 0, '未来日期提示');
+els['dayBox'].hidden = true;
+
 console.log('7) 路由：概览 → 词书 → 详情 → 单词 → 返回');
 showRoute('home');
 navigate('books');

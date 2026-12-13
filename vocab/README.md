@@ -1,9 +1,9 @@
-# 白塔单词
+﻿# 白塔单词
 
 独立安卓背单词 App（单文件 HTML + 极薄 WebView 壳），与「计划表」联动：
 **完成今日目标，计划表加星币（每天一次）**。
 
-- 包名 `com.dsh.vocab` · versionName 1.4.0 · minSdk 24 / target 34
+- 包名 `com.dsh.vocab` · versionName 1.5.0 · minSdk 24 / target 34
 - 产物：`Vocab.apk`（约 1.0 MB，含三本内置词书）+ `vocab.html`（电脑网页版）
 - 无第三方库、无网络权限、不打包音频（用系统 TTS）
 
