@@ -6,6 +6,8 @@
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- 只有计划表（同签名）才持有这个签名级权限 -->
     <uses-permission android:name="com.dsh.schedule.permission.REWARD" />
 

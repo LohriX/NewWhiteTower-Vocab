@@ -322,6 +322,83 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** 在线查词：有道 suggest（无 key），返回原始 JSON，页面自己解析。 */
+    @JavascriptInterface
+    public String lookup(String q) {
+        String word = q == null ? "" : q.trim();
+        if (word.length() == 0 || word.length() > 40) {
+            return "";
+        }
+        java.net.HttpURLConnection c = null;
+        try {
+            String url = "https://dict.youdao.com/suggest?num=4&ver=3.0&doctype=json&cache=false&le=en&q="
+                    + java.net.URLEncoder.encode(word, "UTF-8");
+            c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+            c.setConnectTimeout(8000);
+            c.setReadTimeout(8000);
+            c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android)");
+            BufferedReader br = new BufferedReader(
+                    new InputStreamReader(c.getInputStream(), "UTF-8"));
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = br.readLine()) != null) {
+                sb.append(line);
+            }
+            br.close();
+            return sb.toString();
+        } catch (Exception e) {
+            return "";
+        } finally {
+            try {
+                if (c != null) {
+                    c.disconnect();
+                }
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    /** 保存分享图（dataURL）到相册。 */
+    @JavascriptInterface
+    public void saveImage(final String dataUrl) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    String b64 = dataUrl.substring(dataUrl.indexOf(',') + 1);
+                    byte[] bytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+                    String name = "白塔单词-" + new SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(new Date()) + ".png";
+                    if (Build.VERSION.SDK_INT >= 29) {
+                        android.content.ContentValues v = new android.content.ContentValues();
+                        v.put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, name);
+                        v.put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png");
+                        v.put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/白塔单词");
+                        android.net.Uri uri = getContentResolver().insert(
+                                android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                        OutputStream os = getContentResolver().openOutputStream(uri);
+                        os.write(bytes);
+                        os.close();
+                        toast("已保存到相册 Pictures/白塔单词");
+                    } else {
+                        java.io.File dir = new java.io.File(
+                                android.os.Environment.getExternalStoragePublicDirectory(
+                                        android.os.Environment.DIRECTORY_PICTURES), "白塔单词");
+                        dir.mkdirs();
+                        java.io.File f = new java.io.File(dir, name);
+                        java.io.FileOutputStream fo = new java.io.FileOutputStream(f);
+                        fo.write(bytes);
+                        fo.close();
+                        android.media.MediaScannerConnection.scanFile(MainActivity.this,
+                                new String[]{f.getAbsolutePath()}, null, null);
+                        toast("已保存到相册：" + name);
+                    }
+                } catch (Exception e) {
+                    toast("保存失败：" + e.getClass().getSimpleName());
+                }
+            }
+        });
+    }
+
     private void toast(String s) {
         Toast.makeText(this, s, Toast.LENGTH_SHORT).show();
     }
