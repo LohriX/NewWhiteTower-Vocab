@@ -481,6 +481,28 @@ body::before{
 .btn-fuzzy{border-color:var(--ink-2); color:var(--ink-2);}
 .btn-fuzzy:active{background:var(--paper-3);}
 
+/* ---------- 题型切换 / 四选一 ---------- */
+.mode-sw{display:flex; margin-left:auto; border:1px solid var(--line-2);}
+.mode-sw button{
+  border:0; background:#fff; color:var(--muted); font-size:11.5px;
+  padding:4px 10px; cursor:pointer; font-family:var(--serif); letter-spacing:.08em;
+}
+.mode-sw button.on{background:var(--ink); color:var(--paper);}
+.opts{display:flex; flex-direction:column; gap:9px; margin-top:16px;}
+.opt{
+  display:block; width:100%; text-align:left; cursor:pointer;
+  border:1px solid var(--line-2); background:#fff; color:var(--ink-2);
+  font-size:14.5px; line-height:1.5; padding:13px 15px; font-family:var(--sans);
+  transition:background .12s, border-color .12s, color .12s;
+}
+.opt:active{background:var(--paper-2);}
+.opt.ok{background:var(--ink); border-color:var(--ink); color:var(--paper);}
+.opt.bad{border-color:var(--red); color:var(--red); background:var(--red-wash);}
+.opt.dim{opacity:.42;}
+#cardWrap.quiz .word{margin:18px 0 2px; font-size:38px;}
+#cardWrap.quiz .opts{margin-top:20px;}
+.quiz-meta{font-size:11px; color:var(--muted-2); letter-spacing:.08em; margin-top:10px; text-align:center;}
+
 /* ---------- 确认弹层 ---------- */
 .mask{
   position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center;
@@ -546,6 +568,10 @@ body::before{
       <div class="daybar">
         <span class="d" id="studyDate">—</span>
         <span class="p" id="studyProg"></span>
+        <div class="mode-sw" id="modeSw">
+          <button data-mode="card" class="on">卡片</button>
+          <button data-mode="choice">四选一</button>
+        </div>
       </div>
 
       <div id="cardWrap">
@@ -572,6 +598,8 @@ body::before{
 
           <button class="reveal" id="btnReveal">点 开 看 释 义</button>
           <div class="def" id="defBox" hidden></div>
+          <div class="opts" id="quizOpts" hidden></div>
+          <div class="quiz-meta" id="quizMeta" hidden></div>
 
           <div class="spell" id="spellWrap" hidden>
             <input id="spellInput" type="text" autocomplete="off" autocorrect="off"
@@ -580,7 +608,7 @@ body::before{
             <div class="spell-res" id="spellRes" hidden></div>
           </div>
         </div>
-        <div class="acts">
+        <div class="acts" id="actsBox">
           <button class="btn btn-no" id="btnNo">不认识</button>
           <button class="btn btn-fuzzy" id="btnFuzzy">模糊</button>
           <button class="btn btn-ok" id="btnOk">认识</button>
@@ -720,7 +748,7 @@ body::before{
         <div class="sec-h"><h2>今日目标与奖励</h2></div>
         <div class="rows">
           <div class="row" id="rowOpenGoal" style="cursor:pointer">
-            <div class="k">奖励 / 每日任务<small>奖励多少星币，每天背多少</small></div>
+            <div class="k">奖励 / 每日任务</div>
             <span class="st" id="setGoalSum">›</span>
           </div>
         </div>
@@ -729,7 +757,7 @@ body::before{
         <div class="sec-h"><h2>背词方式</h2></div>
         <div class="rows">
           <div class="row">
-            <div class="k">卡片方向<small>看英文想中文，或反过来</small></div>
+            <div class="k">卡片方向</div>
             <div class="seg" id="dirSeg">
               <button data-dir="en">英→中</button>
               <button data-dir="cn">中→英</button>
@@ -737,7 +765,7 @@ body::before{
             </div>
           </div>
           <div class="row">
-            <div class="k">拼写<small>中→英时手打英文并检查对错</small></div>
+            <div class="k">拼写</div>
             <label class="sw"><input type="checkbox" id="setSpell"><i></i></label>
           </div>
         </div>
@@ -745,7 +773,7 @@ body::before{
       <div class="sec">
         <div class="sec-h"><h2>发音</h2></div>
         <div class="rows">
-          <div class="row"><div class="k">自动发音<small>翻开卡片时朗读</small></div>
+          <div class="row"><div class="k">自动发音</div>
             <label class="sw"><input type="checkbox" id="setAuto"><i></i></label></div>
           <div class="row"><div class="k">语速</div>
             <input type="range" id="setRate" min="0.5" max="1.5" step="0.1">
@@ -800,10 +828,10 @@ body::before{
       <div class="sec-h"><h2>完成奖励</h2></div>
       <div class="rows">
         <div class="row">
-          <div class="k">完成今日目标<small>计划表每天只加一次，1–100 星币</small></div>
+          <div class="k">完成今日目标</div>
           <span class="coin">◆</span>
           <input type="number" id="goalReward" min="1" max="100" inputmode="numeric">
-          <span class="unit">星币</span>
+          <span class="unit">暮色元</span>
         </div>
       </div>
     </div>
@@ -811,16 +839,16 @@ body::before{
     <div class="sec">
       <div class="sec-h"><h2>每日任务量</h2></div>
       <div class="rows">
-        <div class="row"><div class="k">新词数量<small>每天新学多少个</small></div>
+        <div class="row"><div class="k">新词数量</div>
           <input type="number" id="goalNew" min="0" max="200" inputmode="numeric"></div>
-        <div class="row"><div class="k">复习数量<small>每天最多复习多少个</small></div>
+        <div class="row"><div class="k">复习数量</div>
           <input type="number" id="goalReview" min="0" max="300" inputmode="numeric"></div>
       </div>
     </div>
 
     <div class="sec">
       <div class="sec-h"><h2>复习节奏</h2><span class="n" id="goalRound">—</span></div>
-      <div class="tiny">新词次日复习 · 复习通过即本轮完成 · 整本过完自动下一轮</div>
+      
     </div>
   </div>
 </div>
@@ -903,7 +931,7 @@ function defaults(){
     activeBook: '',
     settings: {
       dailyNew: 10, dailyReview: 20, autoSpeak: true, rate: 1.0,
-      reward: GOAL_REWARD, dirMode: 'en', spell: false
+      reward: GOAL_REWARD, dirMode: 'en', spell: false, quiz: 'card'
     },
     stats: { days: {}, goalDays: {}, streak: 0, lastGoalDay: '', totalCorrect: 0, totalWrong: 0 },
     daily: { day: '', newIds: [], reviewIds: [], doneNew: 0, doneReview: 0, goalSent: false }
@@ -933,6 +961,7 @@ function merge(o){
   if(st.rate !== undefined && st.rate !== null){ r.settings.rate = Math.min(1.5, Math.max(0.5, parseFloat(st.rate) || 1)); }
   if(st.dirMode === 'en' || st.dirMode === 'cn' || st.dirMode === 'mix'){ r.settings.dirMode = st.dirMode; }
   if(st.spell !== undefined && st.spell !== null){ r.settings.spell = !!st.spell; }
+  if(st.quiz === 'choice' || st.quiz === 'card'){ r.settings.quiz = st.quiz; }
   if(st.reward !== undefined && st.reward !== null){
     r.settings.reward = Math.min(100, Math.max(1, parseInt(st.reward, 10) || GOAL_REWARD));
   }
@@ -1310,9 +1339,9 @@ function sendReward(){
   try{
     if(window.AndroidReward){
       var r = AndroidReward.sendReward(coin);
-      if(r === 'ok'){ msg = '今日目标完成 · 计划表 +' + coin + ' 星币'; }
-      else if(r === 'no_app'){ msg = '今日目标完成（未检测到计划表，未记星币）'; }
-      else if(r === 'denied'){ msg = '今日目标完成（计划表签名不一致，未记星币）'; }
+      if(r === 'ok'){ msg = '今日目标完成 · 计划表 +' + coin + ' 暮色元'; }
+      else if(r === 'no_app'){ msg = '今日目标完成（未检测到计划表，未记暮色元）'; }
+      else if(r === 'denied'){ msg = '今日目标完成（计划表签名不一致，未记暮色元）'; }
       else { msg = '今日目标完成（发给计划表失败）'; }
     } else {
       msg = '今日目标完成 · 网页版不联动计划表';
@@ -1407,6 +1436,10 @@ function renderStudy(){
     (S.daily.doneNew + S.daily.doneReview) + ' / ' + (totalNew + totalRev) +
     '　新 ' + S.daily.doneNew + '·' + totalNew + '　复 ' + S.daily.doneReview + '·' + totalRev;
   document.getElementById('quickAuto').checked = S.settings.autoSpeak;
+  renderModeSw();
+  var quizMode = (S.settings.quiz === 'choice');
+  var acts = document.getElementById('actsBox');
+  if(acts){ acts.hidden = quizMode; }
 
   var wrap = document.getElementById('cardWrap');
   var done = document.getElementById('doneWrap');
@@ -1440,7 +1473,7 @@ function renderStudy(){
   document.getElementById('doneTitle').textContent = goalAnswered() ? '今 日 目 标 已 完 成' : '今 日 无 待 学';
   document.getElementById('doneSub').textContent = goalAnswered()
     ? ('新词 ' + S.daily.doneNew + ' · 复习 ' + S.daily.doneReview +
-       (S.daily.goalSent ? ' · 已记星币 +' + (parseInt(S.settings.reward, 10) || GOAL_REWARD) : ''))
+       (S.daily.goalSent ? ' · 已记暮色元 +' + (parseInt(S.settings.reward, 10) || GOAL_REWARD) : ''))
     : '去「词书」页导入词书，或把每日任务量调大一点';
 }
 
@@ -1492,6 +1525,9 @@ function normWord(s){
   return String(s || '').toLowerCase().replace(/[\s\-'’.]/g, '');
 }
 
+var quizLocked = false;
+var quizOpts = [];
+
 function renderCard(q){
   var w = findWord(q.id);
   var fresh = (w.id !== shownId);
@@ -1502,7 +1538,17 @@ function renderCard(q){
     answerShown = false;
     spellChecked = false;
   }
+  if(S.settings.quiz === 'choice' && curBook() && curBook().words.length >= 4){
+    renderQuiz(w, q);
+    return;
+  }
   var isCn = (shownDir === 'cn');
+
+  document.getElementById('cardWrap').className = '';
+  document.getElementById('quizOpts').hidden = true;
+  document.getElementById('quizOpts').innerHTML = '';
+  document.getElementById('quizMeta').hidden = true;
+  document.getElementById('ex').hidden = false;
 
   document.getElementById('queueTag').textContent = q.kind === 'new' ? '新词' : '复习';
   document.getElementById('queueTag').className = 'qtag' + (q.kind === 'new' ? ' new' : '');
@@ -1561,6 +1607,104 @@ function renderCard(q){
 
   if(fresh && S.settings.autoSpeak && !(isCn && S.settings.spell)){
     speak(w.w);
+  }
+}
+
+/* ---------------- 四选一 ---------------- */
+
+function shortDef(def){
+  var s = String(def || '').replace(/\b(n|v|vt|vi|adj|adv|prep|conj|pron|num|art|int|aux)\.\s*/gi, '');
+  s = s.split(/[；;，,、]/)[0].trim();
+  return s.length > 22 ? (s.slice(0, 22) + '…') : s;
+}
+
+function defKey(def){
+  var s = String(def || '').replace(/\s/g, '').replace(/[a-z]+\./gi, '');
+  return s.slice(0, 16);
+}
+
+function quizOptions(w){
+  var pool = [];
+  var b = curBook();
+  var src = (b && b.words.length) ? b.words : [];
+  var seen = {};
+  seen[defKey(w.def)] = 1;
+  var out = [{ id: w.id, text: w.def || '', ok: true }];
+  var guard = 0;
+  while(out.length < 4 && guard < 600 && src.length){
+    guard++;
+    var r = src[Math.floor(Math.random() * src.length)];
+    if(!r || r.id === w.id || !r.def){ continue; }
+    var k = defKey(r.def);
+    if(seen[k]){ continue; }
+    seen[k] = 1;
+    out.push({ id: r.id, text: r.def, ok: false });
+  }
+  for(var j = out.length - 1; j > 0; j--){
+    var k2 = Math.floor(Math.random() * (j + 1));
+    var t = out[j]; out[j] = out[k2]; out[k2] = t;
+  }
+  return out;
+}
+
+function renderQuiz(w, q){
+  document.getElementById('cardWrap').className = 'quiz';
+  if(q){
+    document.getElementById('queueTag').textContent = q.kind === 'new' ? '新词' : '复习';
+    document.getElementById('queueTag').className = 'qtag' + (q.kind === 'new' ? ' new' : '');
+  }
+  document.getElementById('faceCn').hidden = true;
+  document.getElementById('faceEn').hidden = false;
+  document.getElementById('word').textContent = w.w || '—';
+  document.getElementById('ipa').textContent = '';
+  document.getElementById('ex').textContent = '';
+  document.getElementById('ex').hidden = true;
+  document.getElementById('btnExCn').hidden = true;
+  document.getElementById('exCn').hidden = true;
+  document.getElementById('btnReveal').hidden = true;
+  document.getElementById('defBox').hidden = true;
+  document.getElementById('defBox').innerHTML = '';
+  document.getElementById('spellWrap').hidden = true;
+  document.getElementById('btnSpeakEx').hidden = true;
+
+  quizOpts = quizOptions(w);
+  quizLocked = false;
+  var html = '';
+  for(var i = 0; i < quizOpts.length; i++){
+    html += '<button class="opt" data-oi="' + i + '">' + esc(shortDef(quizOpts[i].text)) + '</button>';
+  }
+  var box = document.getElementById('quizOpts');
+  box.innerHTML = html;
+  box.hidden = false;
+  var meta = document.getElementById('quizMeta');
+  meta.hidden = false;
+  meta.textContent = '选出正确的中文意思';
+}
+
+function pickOption(i){
+  if(quizLocked){ return; }
+  var opt = quizOpts[i];
+  if(!opt){ return; }
+  quizLocked = true;
+  var btns = document.getElementById('quizOpts').getElementsByTagName('button');
+  for(var k = 0; k < btns.length; k++){
+    if(k >= quizOpts.length){ break; }
+    if(quizOpts[k].ok){ btns[k].className = 'opt ok'; }
+    else if(k === i){ btns[k].className = 'opt bad'; }
+    else { btns[k].className = 'opt dim'; }
+  }
+  document.getElementById('quizMeta').textContent = opt.ok ? '对了' : '正确意思已标出';
+  setTimeout(function(){
+    quizLocked = false;
+    answer(opt.ok ? 'ok' : 'no');
+  }, opt.ok ? 550 : 1500);
+}
+
+function renderModeSw(){
+  var btns = document.getElementById('modeSw').getElementsByTagName('button');
+  var cur = S.settings.quiz === 'choice' ? 'choice' : 'card';
+  for(var i = 0; i < btns.length; i++){
+    btns[i].className = (btns[i].getAttribute('data-mode') === cur) ? 'on' : '';
   }
 }
 
@@ -2008,7 +2152,7 @@ function renderSet(){
     '◆' + rw + ' · 新 ' + S.settings.dailyNew + ' / 复 ' + S.settings.dailyReview + ' ›';
   var vt = document.getElementById('verText');
   var dv = document.getElementById('drawerVer');
-  var v = '1.5.0';
+  var v = '1.6.0';
   try{ if(window.AndroidBackup && AndroidBackup.version){ v = AndroidBackup.version(); } }catch(e){}
   if(vt){ vt.textContent = v; }
   if(dv){ dv.textContent = 'v' + v; }
@@ -2505,6 +2649,19 @@ document.getElementById('setSpell').addEventListener('change', function(){
   shownId = '';
   renderSet();
   renderHome(); renderStudy();
+});
+document.getElementById('modeSw').addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('[data-mode]') : null;
+  if(!b){ return; }
+  S.settings.quiz = b.getAttribute('data-mode');
+  save();
+  shownId = '';
+  renderStudy();
+});
+document.getElementById('quizOpts').addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('[data-oi]') : null;
+  if(!b){ return; }
+  pickOption(parseInt(b.getAttribute('data-oi'), 10));
 });
 document.getElementById('btnOk').addEventListener('click', function(){ answer('ok'); });
 document.getElementById('btnNo').addEventListener('click', function(){ answer('no'); });
