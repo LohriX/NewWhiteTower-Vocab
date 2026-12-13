@@ -361,6 +361,100 @@ body::before{
 .cd .m{font-size:8.5px; line-height:1; color:var(--muted); font-family:var(--sans);}
 .cd.done .m{color:rgba(253,252,249,.88);}
 
+/* ---------- 顶栏 / 侧边栏 ---------- */
+.icon-btn{
+  width:34px; height:34px; flex:none; border:1px solid transparent; background:transparent;
+  color:var(--ink-2); font-size:17px; line-height:1; cursor:pointer; font-family:var(--sans);
+}
+.icon-btn:active{color:var(--red);}
+.head-note{font-size:11px; color:var(--muted); letter-spacing:.06em; white-space:nowrap; margin-right:6px;}
+.drawer-mask{
+  position:fixed; inset:0; z-index:55; background:rgba(27,25,22,.32);
+}
+.drawer-mask[hidden]{display:none;}
+.drawer{
+  position:fixed; top:0; left:0; bottom:0; z-index:56;
+  width:min(78vw, 300px); background:var(--paper);
+  border-right:1px solid var(--line-2);
+  transform:translateX(-102%); transition:transform .22s ease;
+  display:flex; flex-direction:column; padding-top:env(safe-area-inset-top);
+}
+.drawer.open{transform:none;}
+.drawer-head{
+  display:flex; align-items:center; gap:10px;
+  padding:20px 18px 18px; border-bottom:1px solid var(--line);
+}
+.drawer-head b{display:block; font-family:var(--serif); font-size:16px; letter-spacing:.16em; font-weight:400;}
+.drawer-head small{font-size:10.5px; color:var(--muted); letter-spacing:.06em;}
+.drawer-nav{flex:1; padding:8px 0; overflow-y:auto;}
+.drawer-nav button{
+  display:block; width:100%; text-align:left; border:0; background:transparent;
+  padding:13px 20px; font-size:14.5px; color:var(--ink-2); letter-spacing:.08em;
+  cursor:pointer; font-family:var(--sans);
+}
+.drawer-nav button.on{color:var(--red); background:var(--red-wash);}
+.drawer-nav button:active{background:var(--paper-3);}
+.drawer-foot{
+  padding:14px 20px calc(18px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line); font-size:11px; color:var(--muted-2); line-height:1.9;
+}
+
+/* ---------- 概览 ---------- */
+.home-date{display:flex; align-items:baseline; gap:8px; font-family:var(--serif); font-size:14px; letter-spacing:.12em; color:var(--muted); margin:20px 0 14px;}
+.home-book{margin-left:auto; font-family:var(--sans); font-size:11.5px; letter-spacing:.04em; color:var(--muted-2);}
+.home-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+.hg{border:1px solid var(--line); background:#fff; padding:16px 14px;}
+.hg b{display:block; font-family:var(--serif); font-size:34px; line-height:1.15; font-weight:400; color:var(--ink);}
+.hg b.hot{color:var(--red);}
+.hg span{font-size:11.5px; color:var(--muted); letter-spacing:.08em;}
+.pbar{height:4px; background:var(--paper-3); overflow:hidden; margin-top:10px;}
+.pbar i{display:block; height:100%; width:0; background:var(--red); opacity:.85;}
+.unit-card{border:1px solid var(--line); background:#fff; padding:14px; margin-top:12px;}
+.unit-head{display:flex; justify-content:space-between; align-items:baseline; font-size:12.5px; color:var(--ink-2);}
+.unit-head span:last-child{font-family:var(--serif); color:var(--muted); font-size:12px;}
+.home-stats{display:flex; gap:18px; margin-top:16px; font-size:11.5px; color:var(--muted); letter-spacing:.04em;}
+.home-stats b{color:var(--ink-2); font-family:var(--serif); font-size:14px; font-weight:400;}
+.big-btn{
+  width:100%; height:56px; margin-top:22px; border:1px solid var(--red); background:var(--red);
+  color:var(--paper); font-family:var(--serif); font-size:17px; letter-spacing:.24em; cursor:pointer;
+}
+.big-btn:active{background:var(--red-deep);}
+.big-btn.ghost{background:transparent; color:var(--red);}
+.home-foot{display:flex; justify-content:space-between; margin-top:14px;}
+
+/* ---------- 词书详情 ---------- */
+.book-head{border:1px solid var(--line); background:#fff; padding:16px; margin-top:16px;}
+.bh-name{font-family:var(--serif); font-size:19px; letter-spacing:.1em; color:var(--ink);}
+.bh-meta{font-size:11.5px; color:var(--muted); margin-top:5px; letter-spacing:.04em;}
+.unit-row{display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--line); padding:12px 2px; cursor:pointer;}
+.unit-row .u{flex:1; font-family:var(--serif); font-size:14.5px; color:var(--ink-2);}
+.unit-row .c{font-size:11px; color:var(--muted); letter-spacing:.04em;}
+.unit-row.cur .u{color:var(--red);}
+.unit-row.done .u{color:var(--muted-2);}
+.unit-row.open{background:var(--paper-2);}
+.word-row{display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--line); padding:10px 2px; cursor:pointer;}
+.word-row .w{flex:1; font-family:var(--serif); font-size:14.5px; color:var(--ink-2);}
+.word-row .d{font-size:11px; color:var(--muted-2); max-width:46%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.word-row .s{width:7px; height:7px; border-radius:50%; flex:none; background:var(--line-2);}
+.word-row .s.s1{background:#c9a227;}
+.word-row .s.s2{background:var(--red);}
+.word-row .s.sm{background:var(--ink);}
+.word-row.mastered .w{color:var(--muted);}
+
+/* ---------- 单词详情 ---------- */
+.wd-word{font-family:var(--serif); font-size:38px; text-align:center; margin:22px 0 6px; word-break:break-word; line-height:1.2;}
+.wd-ipa{text-align:center; color:var(--muted); font-family:var(--serif); font-size:14px; letter-spacing:.04em;}
+.wd-def{margin-top:20px; padding:12px 14px; border-left:3px solid var(--red); background:var(--red-wash); font-size:15px; line-height:1.85;}
+.wd-ex{margin-top:14px; font-size:13.5px; line-height:1.75; color:var(--ink-2); border-left:2px solid var(--line-2); padding-left:12px;}
+.wd-excn{margin-top:6px; font-size:12.5px; color:var(--muted); padding-left:12px; line-height:1.7;}
+.wd-meta{margin-top:20px; font-size:12px; color:var(--muted); line-height:2; letter-spacing:.02em;}
+
+/* ---------- 三档评价 ---------- */
+.acts{display:flex; gap:8px; margin-top:18px;}
+.acts .btn{flex:1; height:56px; font-size:15px; letter-spacing:.14em;}
+.btn-fuzzy{border-color:var(--ink-2); color:var(--ink-2);}
+.btn-fuzzy:active{background:var(--paper-3);}
+
 /* ---------- 确认弹层 ---------- */
 .mask{
   position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center;
@@ -390,24 +484,42 @@ body::before{
 <div class="app">
   <header class="head">
     <div class="head-row">
-      <h1 class="title"><span class="seal">词</span>白塔单词</h1>
+      <button class="icon-btn" id="btnMenu" aria-label="菜单">☰</button>
+      <h1 class="title"><span class="seal">词</span><span id="headTitle">今日</span></h1>
+      <span class="head-note" id="headNote"></span>
+      <button class="icon-btn" id="btnBack" aria-label="返回" hidden>‹</button>
     </div>
-    <nav class="tabs" id="tabs">
-      <button class="tab on" data-tab="today">今日</button>
-      <button class="tab" data-tab="books">词书</button>
-      <button class="tab" data-tab="wrong">错词</button>
-      <button class="tab" data-tab="stats">统计</button>
-      <button class="tab" data-tab="set">设置</button>
-    </nav>
   </header>
 
   <main class="main">
-    <!-- ============ 今日 ============ -->
-    <section class="view on" id="view-today">
+    <!-- ============ 概览 ============ -->
+    <section class="view on" id="view-home">
+      <div class="home-date"><span id="homeDate">—</span><span class="home-book" id="homeBook"></span></div>
+      <div class="home-grid">
+        <div class="hg"><b id="homeNew">0</b><span>待学新词</span></div>
+        <div class="hg"><b id="homeReview">0</b><span>待复习</span></div>
+      </div>
+      <div class="unit-card" id="homeUnitCard">
+        <div class="unit-head">
+          <span id="homeUnitName">单元 1</span>
+          <span id="homeUnitNum">0 / 50</span>
+        </div>
+        <div class="pbar"><i id="homeUnitBar"></i></div>
+      </div>
+      <div class="home-stats" id="homeStats"></div>
+      <button class="big-btn" id="btnStart">开 始 背 词</button>
+      <div class="home-foot">
+        <button class="link" id="btnExtra">再练几个错词</button>
+        <button class="link" id="btnHomeGoal">今日目标与奖励</button>
+      </div>
+      <div class="empty" id="homeEmpty" hidden></div>
+    </section>
+
+    <!-- ============ 背词 ============ -->
+    <section class="view" id="view-study">
       <div class="daybar">
-        <span class="d" id="todayDate">—</span>
-        <span class="p" id="todayProg"></span>
-        <span class="p" id="todayRound"></span>
+        <span class="d" id="studyDate">—</span>
+        <span class="p" id="studyProg"></span>
       </div>
 
       <div id="cardWrap">
@@ -444,12 +556,13 @@ body::before{
         </div>
         <div class="acts">
           <button class="btn btn-no" id="btnNo">不认识</button>
+          <button class="btn btn-fuzzy" id="btnFuzzy">模糊</button>
           <button class="btn btn-ok" id="btnOk">认识</button>
         </div>
         <div class="foot">
           <label class="qauto"><input type="checkbox" id="quickAuto"> 自动发音</label>
-          <button class="link" id="btnGoal">目标设置</button>
-          <button class="link" id="btnRebuild">重新安排今日任务</button>
+          <button class="link" id="btnSpeakEx" hidden>读例句</button>
+          <button class="link" id="btnSkip">跳过这个词</button>
         </div>
       </div>
 
@@ -459,11 +572,11 @@ body::before{
         <div class="rate" id="doneRate">0<small>%</small></div>
         <div class="sub">今日正答率</div>
         <div class="btns2" style="justify-content:center">
-          <button class="btn" id="btnExtra" style="flex:0 0 auto; padding:0 22px">再练几个错词</button>
+          <button class="btn" id="btnDoneBack" style="flex:0 0 auto; padding:0 22px">回到概览</button>
         </div>
       </div>
 
-      <div class="empty" id="todayEmpty" hidden></div>
+      <div class="empty" id="studyEmpty" hidden></div>
     </section>
 
     <!-- ============ 词书 ============ -->
@@ -485,6 +598,41 @@ body::before{
       </div>
       <div class="tiny">
         首行为表头，列顺序：单词、音标、释义、例句、例句译文（第 5 列可省略）。UTF-8 编码，逗号或制表符分隔，字段可用双引号包裹。
+      </div>
+    </section>
+
+    <!-- ============ 词书详情 ============ -->
+    <section class="view" id="view-book">
+      <div class="book-head">
+        <div class="bh-name" id="bkName">—</div>
+        <div class="bh-meta" id="bkMeta"></div>
+        <div class="pbar"><i id="bkBar"></i></div>
+      </div>
+      <div class="btns2" style="margin-top:12px">
+        <button class="btn" id="btnSetActive">设为当前词书</button>
+        <button class="btn" id="btnBookDelete">删除词书</button>
+      </div>
+      <div class="sec">
+        <div class="sec-h"><h2>单元</h2><span class="n" id="unitCount"></span></div>
+        <ul class="list" id="unitList" style="border-top:1px solid var(--line)"></ul>
+      </div>
+      <div class="sec" id="unitWordsSec" hidden>
+        <div class="sec-h"><h2 id="unitWordsTitle">词表</h2><span class="n" id="unitWordsMeta"></span></div>
+        <ul class="list" id="wordList" style="border-top:1px solid var(--line)"></ul>
+      </div>
+    </section>
+
+    <!-- ============ 单词详情 ============ -->
+    <section class="view" id="view-word">
+      <div class="wd-word" id="wdWord">—</div>
+      <div class="wd-ipa" id="wdIpa"></div>
+      <div class="wd-def" id="wdDef"></div>
+      <div class="wd-ex" id="wdEx"></div>
+      <div class="wd-excn" id="wdExCn"></div>
+      <div class="wd-meta" id="wdMeta"></div>
+      <div class="btns2" style="margin-top:18px">
+        <button class="btn" id="wdSay">发音</button>
+        <button class="btn" id="wdMaster">标熟</button>
       </div>
     </section>
 
@@ -588,6 +736,9 @@ body::before{
           <button class="btn" id="btnExport">导出备份</button>
           <button class="btn" id="btnRestore">导入备份</button>
         </div>
+        <div class="btns2" style="margin-top:10px">
+          <button class="btn" id="btnRebuild">重新安排今日任务</button>
+        </div>
         <div class="tiny" id="storageTip"></div>
       </div>
       <div class="tiny" style="margin-top:22px">
@@ -599,6 +750,26 @@ body::before{
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- ============ 侧边栏 ============ -->
+<div class="drawer-mask" id="drawerMask" hidden></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <span class="seal">词</span>
+    <div>
+      <b>白塔单词</b>
+      <small id="drawerVer">—</small>
+    </div>
+  </div>
+  <nav class="drawer-nav" id="drawerNav">
+    <button data-route="home" class="on">今日概览</button>
+    <button data-route="books">词书</button>
+    <button data-route="wrong">错词本</button>
+    <button data-route="stats">统计</button>
+    <button data-route="set">设置</button>
+  </nav>
+  <div class="drawer-foot" id="drawerFoot"></div>
+</aside>
 
 <!-- ============ 子页面：今日目标与奖励 ============ -->
 <div class="page" id="goalPage" hidden>
@@ -705,6 +876,7 @@ var STAGE_DONE = 2;
 var REVIEW_DELAY = 24 * 3600 * 1000;   /* 新词答对 → 第二天复习 */
 var RETRY_DELAY = 10 * 60 * 1000;      /* 答错 → 当天稍后再来 */
 var GOAL_REWARD = 5;
+var UNIT_SIZE = 50;   /* 一个单元多少词 */
 
 /* ---------------- 存储 ---------------- */
 function defaults(){
@@ -872,6 +1044,40 @@ function ensureDaily(){
   return false;
 }
 
+/* ---------------- 单元 ---------------- */
+function unitCount(b){
+  if(!b || !b.words.length){ return 0; }
+  return Math.ceil(b.words.length / UNIT_SIZE);
+}
+function unitWords(b, u){
+  if(!b){ return []; }
+  return b.words.slice(u * UNIT_SIZE, u * UNIT_SIZE + UNIT_SIZE);
+}
+function unitStats(b, u){
+  var ws = unitWords(b, u);
+  var learned = 0, done = 0;
+  for(var i = 0; i < ws.length; i++){
+    if(ws[i].mastered || ws[i].stage >= 1){ learned++; }
+    if(ws[i].mastered || ws[i].stage >= STAGE_DONE){ done++; }
+  }
+  return { total: ws.length, learned: learned, done: done, left: ws.length - learned };
+}
+function unitFinished(b, u){
+  var ws = unitWords(b, u);
+  for(var i = 0; i < ws.length; i++){
+    if(!ws[i].mastered && ws[i].stage < 1){ return false; }
+  }
+  return ws.length > 0;
+}
+function syncUnit(b){
+  if(!b){ return 0; }
+  var n = unitCount(b);
+  var u = Math.min(Math.max(parseInt(b.curUnit, 10) || 0, 0), Math.max(0, n - 1));
+  while(u < n - 1 && unitFinished(b, u)){ u++; }
+  b.curUnit = u;
+  return u;
+}
+
 function roundPending(b){
   if(!b){ return false; }
   for(var i = 0; i < b.words.length; i++){
@@ -909,8 +1115,10 @@ function rebuildDaily(keepDone){
   if(b && !roundPending(b) && b.words.length){ startNextRound(b); }
   if(b){
     var now = Date.now();
-    for(var i = 0; i < b.words.length && newQ.length < lim.dailyNew; i++){
-      if(!b.words[i].mastered && b.words[i].stage === 0){ newQ.push(b.words[i].id); }
+    var cu = syncUnit(b);
+    var uw = unitWords(b, cu);
+    for(var i = 0; i < uw.length && newQ.length < lim.dailyNew; i++){
+      if(!uw[i].mastered && uw[i].stage === 0){ newQ.push(uw[i].id); }
     }
     var due = [];
     for(var j = 0; j < b.words.length; j++){
@@ -936,10 +1144,17 @@ function currentQueue(){
 /* ---------------- 答题 ---------------- */
 var shownId = '';
 
-function answer(known){
+/**
+ * 三档：'ok' 认识 / 'fuzzy' 模糊 / 'no' 不认识
+ * - 认识：新词→明天复习一次；复习词→本轮通过
+ * - 模糊：算今日进度，当天隔几个词再考一次，不进错词本
+ * - 不认识：不算进度，回队列再考，进错词本；连错 3 次今天先放过
+ */
+function answer(mode){
   var q = currentQueue();
   if(!q){ toast('今天的词都过完了'); return; }
   var w = findWord(q.id);
+  if(!w){ removeId(q.kind === 'new' ? S.daily.newIds : S.daily.reviewIds, q.id); renderHome(); renderStudy(); return; }
   var t = todayStr();
   flushDay();
   var ds = dayStat(t);
@@ -947,44 +1162,72 @@ function answer(known){
   var idx = arr.indexOf(q.id);
   if(idx >= 0){ arr.splice(idx, 1); }
   var now = Date.now();
+  var firstToday = (w.ansDay !== t);   /* 今日进度只记一次 */
 
-  if(known){
-    if(w){
-      w.correct++;
-      w.lastSeen = now;
-      w.tries = 0;
-      w.stage = (w.stage === 0) ? 1 : STAGE_DONE;
-      w.due = (w.stage === 1) ? (now + REVIEW_DELAY) : 0;
-      w.bad = false;
-    }
+  if(mode === 'ok'){
+    w.correct++;
+    w.lastSeen = now;
+    w.tries = 0;
+    w.stage = (w.stage === 0) ? 1 : STAGE_DONE;
+    w.due = (w.stage === 1) ? (now + REVIEW_DELAY) : 0;
+    w.bad = false;
+    w.ansDay = t;
     S.stats.totalCorrect++;
     ds.correct++;
-    if(q.kind === 'new'){ S.daily.doneNew++; ds.new++; }
-    else { S.daily.doneReview++; ds.review++; }
+    if(firstToday){ countDone(q.kind); }
+  } else if(mode === 'fuzzy'){
+    w.fuzzy = (w.fuzzy || 0) + 1;
+    w.lastSeen = now;
+    w.tries = 0;
+    w.bad = false;
+    w.ansDay = t;
+    if(w.stage === 0){ w.stage = 1; w.due = now + REVIEW_DELAY; }
+    /* 当天再考一次，不算错、不进错词本 */
+    var p2 = Math.min(arr.length, 3);
+    arr.splice(p2, 0, w.id);
+    if(firstToday){ countDone(q.kind); }
   } else {
-    if(w){
-      w.wrong++;
-      w.lastSeen = now;
-      w.tries = (w.tries || 0) + 1;
-      w.stage = 1;
-      w.due = now + RETRY_DELAY;
-      w.bad = true;
-    }
+    w.wrong++;
+    w.lastSeen = now;
+    w.tries = (w.tries || 0) + 1;
+    w.stage = (w.stage === 0) ? 0 : 1;
+    w.due = now + RETRY_DELAY;
+    w.bad = true;
     S.stats.totalWrong++;
     ds.wrong++;
     // 答错不计入今日完成，放回队列隔几个词再考一次；同一个词连错 3 次就今天先放过
-    if(w && (w.tries || 1) < 3){
+    if((w.tries || 1) < 3){
       var pos = Math.min(arr.length, 3);
       arr.splice(pos, 0, w.id);
       toast('稍后再考一次：' + (w.w || ''));
-    } else if(w){
+    } else {
       toast('这个词今天先放过，明天再来');
     }
   }
   save();
-  renderToday();
+  renderStudy();
+  renderHome();
   renderStats();
   checkGoal();
+}
+
+function countDone(kind){
+  var ds = dayStat(todayStr());
+  if(kind === 'new'){ S.daily.doneNew++; ds.new++; }
+  else { S.daily.doneReview++; ds.review++; }
+}
+
+/** 跳过：不算对也不算错，把词挪到队尾 */
+function skipWord(){
+  var q = currentQueue();
+  if(!q){ return; }
+  var arr = q.kind === 'new' ? S.daily.newIds : S.daily.reviewIds;
+  if(arr.length <= 1){ toast('只剩这一个词了'); return; }
+  var i = arr.indexOf(q.id);
+  if(i >= 0){ arr.splice(i, 1); arr.push(q.id); }
+  save();
+  renderStudy();
+  toast('已挪到后面');
 }
 
 /** 标熟：这个词不再出现（新词、复习、以后每一轮都跳过），同时移出错词本 */
@@ -1001,7 +1244,8 @@ function masterWord(){
   removeId(S.daily.reviewIds, w.id);
   save();
   shownId = '';
-  renderToday();
+  renderStudy();
+  renderHome();
   renderStats();
   renderBooks();
   checkGoal();
@@ -1040,7 +1284,7 @@ function completeGoal(){
   }
   save();
   renderStats();
-  renderToday();
+  renderHome(); renderStudy();
   sendReward();
 }
 
@@ -1081,30 +1325,79 @@ function speak(text){
 }
 
 /* ---------------- 渲染：今日 ---------------- */
-function renderToday(){
+function renderHome(){
   var t = todayStr();
   var d = new Date();
-  document.getElementById('todayDate').textContent =
+  document.getElementById('homeDate').textContent =
     (d.getMonth()+1) + ' 月 ' + d.getDate() + ' 日 · 周' + WEEK[d.getDay()];
 
+  var b = curBook();
+  var elN = document.getElementById('homeNew');
+  var elR = document.getElementById('homeReview');
+  var nNew = S.daily.newIds.length, nRev = S.daily.reviewIds.length;
+  elN.textContent = nNew;
+  elR.textContent = nRev;
+  elN.className = nNew ? 'hot' : '';
+  elR.className = nRev ? 'hot' : '';
+
+  var empty = document.getElementById('homeEmpty');
+  var btn = document.getElementById('btnStart');
+  var uc = document.getElementById('homeUnitCard');
+  var stats = document.getElementById('homeStats');
+
+  if(!b || !b.words.length){
+    uc.hidden = true;
+    stats.innerHTML = '';
+    btn.hidden = false;
+    btn.textContent = '去 导 入 词 书';
+    btn.className = 'big-btn';
+    document.getElementById('homeBook').textContent = '';
+    empty.hidden = false;
+    empty.innerHTML = b
+      ? '<b>这本词书还是空的。</b><br>去「词书」页导入 CSV 词书。'
+      : '<b>还没有词书。</b><br>去「词书」页导入一本内置词书，或导入自己的 CSV。';
+    return;
+  }
+  empty.hidden = true;
+  btn.hidden = false;
+  uc.hidden = false;
+  document.getElementById('homeBook').textContent = b.name;
+
+  var u = syncUnit(b);
+  var us = unitStats(b, u);
+  document.getElementById('homeUnitName').textContent = '第 ' + (u + 1) + ' 单元';
+  document.getElementById('homeUnitNum').textContent = us.learned + ' / ' + us.total;
+  document.getElementById('homeUnitBar').style.width =
+    (us.total ? Math.round(us.learned * 100 / us.total) : 0) + '%';
+
+  var ds = dayStat(t);
+  var rate = pct(ds.correct, ds.correct + ds.wrong);
+  var streak = (S.stats.lastGoalDay === t || S.stats.lastGoalDay === addDay(t, -1)) ? (S.stats.streak || 0) : 0;
+  stats.innerHTML = '今日已背 <b>' + (S.daily.doneNew + S.daily.doneReview) + '</b> 词'
+    + ' · 正答率 <b>' + rate + '%</b>'
+    + ' · 连续 <b>' + streak + '</b> 天';
+
+  var q = currentQueue();
+  if(q){ btn.textContent = '开 始 背 词'; btn.className = 'big-btn'; }
+  else if(goalAnswered()){ btn.textContent = '今 日 已 完 成'; btn.className = 'big-btn ghost'; }
+  else { btn.textContent = '今 日 无 待 学'; btn.className = 'big-btn ghost'; }
+}
+
+function renderStudy(){
+  var t = todayStr();
+  var d = new Date();
+  document.getElementById('studyDate').textContent = (d.getMonth()+1) + ' 月 ' + d.getDate() + ' 日';
   var totalNew = S.daily.newIds.length + S.daily.doneNew;
   var totalRev = S.daily.reviewIds.length + S.daily.doneReview;
-  document.getElementById('todayProg').innerHTML =
+  document.getElementById('studyProg').innerHTML =
     (S.daily.doneNew + S.daily.doneReview) + ' / ' + (totalNew + totalRev) +
     '　新 ' + S.daily.doneNew + '·' + totalNew + '　复 ' + S.daily.doneReview + '·' + totalRev;
   document.getElementById('quickAuto').checked = S.settings.autoSpeak;
 
-  var b = curBook();
-  var roundEl = document.getElementById('todayRound');
-  if(b){
-    roundEl.textContent = '第 ' + (b.round || 1) + ' 轮 · ' + roundLearned(b) + '/' + b.words.length;
-  } else {
-    roundEl.textContent = '';
-  }
-
   var wrap = document.getElementById('cardWrap');
   var done = document.getElementById('doneWrap');
-  var empty = document.getElementById('todayEmpty');
+  var empty = document.getElementById('studyEmpty');
+  var b = curBook();
 
   empty.hidden = true;
   if(!b || !b.words.length){
@@ -1125,7 +1418,6 @@ function renderToday(){
     return;
   }
 
-  // 队列空了
   wrap.hidden = true;
   done.hidden = false;
   var ds = dayStat(t);
@@ -1206,6 +1498,9 @@ function renderCard(q){
   document.getElementById('ex').textContent = w.ex || '';
   document.getElementById('cnDef').innerHTML = defHtml(w.def);
   document.getElementById('ipaCn').textContent = w.ipa || '';
+
+  var speakEx = document.getElementById('btnSpeakEx');
+  if(speakEx){ speakEx.hidden = !w.ex; }
 
   var hint = document.getElementById('btnExCn');
   var exCn = document.getElementById('exCn');
@@ -1308,7 +1603,7 @@ function rebuildManual(){
     return;
   }
   rebuildDaily(false);
-  renderToday();
+  renderHome(); renderStudy();
   toast('今日任务已重新安排');
 }
 
@@ -1399,11 +1694,15 @@ function renderBooks(){
     var on = b.id === S.activeBook;
     var m = 0;
     for(var q = 0; q < b.words.length; q++){ if(b.words[q].mastered){ m++; } }
+    var learned = roundLearned(b);
+    var cu = syncUnit(b) + 1;
+    var un = unitCount(b);
     html += '<li class="item" data-id="' + b.id + '">'
       + '<span class="dot' + (on ? ' on' : '') + '"></span>'
       + '<span class="txt"><span class="bk-name' + (on ? '' : ' off') + '">' + esc(b.name) + '</span>'
-      + '<span class="sub2">　' + b.words.length + ' 词 · 第 ' + (b.round || 1) + ' 轮'
-      + (m ? ' · 已标熟 ' + m : '') + (on ? ' · 当前' : '') + '</span></span>'
+      + '<span class="sub2">　' + b.words.length + ' 词 · 第 ' + (b.round || 1) + ' 轮 · 已学 ' + learned
+      + (un ? ' · 单元 ' + cu + '/' + un : '')
+      + (m ? ' · 熟 ' + m : '') + (on ? ' · 当前' : '') + '</span></span>'
       + (m ? '<button class="mini" data-act="mastered" data-id="' + b.id + '">熟 ' + m + '</button>' : '')
       + '<button class="del" data-act="delBook" data-id="' + b.id + '" aria-label="删除">×</button>'
       + '</li>';
@@ -1439,7 +1738,7 @@ function openMastered(bookId){
       save();
       renderBooks();
       rebuildDaily(false);
-      renderToday();
+      renderHome(); renderStudy();
       renderStats();
       toast('已取消标熟');
     });
@@ -1725,11 +2024,11 @@ function renderSet(){
   document.getElementById('setGoalSum').textContent =
     '◆' + rw + ' · 新 ' + S.settings.dailyNew + ' / 复 ' + S.settings.dailyReview + ' ›';
   var vt = document.getElementById('verText');
-  if(vt){
-    var v = '1.3.0';
-    try{ if(window.AndroidBackup && AndroidBackup.version){ v = AndroidBackup.version(); } }catch(e){}
-    vt.textContent = v;
-  }
+  var dv = document.getElementById('drawerVer');
+  var v = '1.4.0';
+  try{ if(window.AndroidBackup && AndroidBackup.version){ v = AndroidBackup.version(); } }catch(e){}
+  if(vt){ vt.textContent = v; }
+  if(dv){ dv.textContent = 'v' + v; }
   document.getElementById('storageTip').textContent = window.AndroidStore
     ? '数据保存在本机（共享存储），卸载即清除。建议定期导出备份。'
     : '数据保存在浏览器本地存储，清理浏览器数据会丢失。建议定期导出备份。';
@@ -1839,39 +2138,184 @@ window.addEventListener('popstate', function(){
 function applyGoalSettings(rebuild){
   save();
   if(rebuild && S.daily.doneNew + S.daily.doneReview === 0){ rebuildDaily(false); }
-  renderToday();
+  renderHome(); renderStudy();
   renderStats();
   renderSet();
 }
 
 function renderAll(){
   ensureDaily();
-  renderToday();
+  renderHome();
+  renderStudy();
   renderBooks();
   renderWrong();
   renderStats();
   renderSet();
 }
 
-/* ---------------- 页签 ---------------- */
-var tab = 'today';
-function setTab(t){
-  tab = t;
-  var tabs = document.getElementById('tabs').getElementsByTagName('button');
-  for(var i = 0; i < tabs.length; i++){
-    tabs[i].className = 'tab' + (tabs[i].getAttribute('data-tab') === t ? ' on' : '');
+/* ---------------- 路由 ---------------- */
+var ROUTES = ['home', 'study', 'books', 'book', 'word', 'wrong', 'stats', 'set'];
+var TITLES = {
+  home: '今日', study: '背单词', books: '词书', book: '词书详情',
+  word: '单词', wrong: '错词本', stats: '统计', set: '设置'
+};
+var route = 'home';
+var routeData = {};
+var navStack = [];
+
+function showRoute(r){
+  route = r;
+  for(var i = 0; i < ROUTES.length; i++){
+    var el = document.getElementById('view-' + ROUTES[i]);
+    if(el){ el.className = 'view' + (ROUTES[i] === r ? ' on' : ''); }
   }
-  var views = ['today','books','wrong','stats','set'];
-  for(var j = 0; j < views.length; j++){
-    document.getElementById('view-' + views[j]).className = 'view' + (views[j] === t ? ' on' : '');
+  document.getElementById('headTitle').textContent = TITLES[r] || '白塔单词';
+  var backable = (r === 'study' || r === 'book' || r === 'word');
+  document.getElementById('btnMenu').hidden = backable;
+  document.getElementById('btnBack').hidden = !backable;
+  var note = '';
+  if(r === 'home'){
+    var b = curBook();
+    if(b){ note = '第 ' + (b.round || 1) + ' 轮'; }
+  } else if(r === 'study'){
+    var tot = S.daily.newIds.length + S.daily.reviewIds.length;
+    note = tot ? ('剩 ' + tot + ' 词') : '';
+  } else if(r === 'book' && routeData.id){
+    var bb = bookById(routeData.id);
+    if(bb){ note = (bb.round || 1) + ' 轮'; }
   }
-  if(t === 'today'){ renderToday(); }
-  if(t === 'books'){ renderBooks(); }
-  if(t === 'wrong'){ renderWrong(); }
-  if(t === 'stats'){ renderStats(); }
-  if(t === 'set'){ renderSet(); }
+  document.getElementById('headNote').textContent = note;
+  renderRoute();
+  try{ window.scrollTo(0, 0); }catch(e){}
+  closeDrawer();
 }
-window.__setTab = setTab;
+
+function renderRoute(){
+  if(route === 'home'){ renderHome(); }
+  else if(route === 'study'){ renderStudy(); }
+  else if(route === 'books'){ renderBooks(); }
+  else if(route === 'book'){ renderBook(); }
+  else if(route === 'word'){ renderWord(); }
+  else if(route === 'wrong'){ renderWrong(); }
+  else if(route === 'stats'){ renderStats(); }
+  else if(route === 'set'){ renderSet(); }
+  updateDrawer();
+}
+
+function navigate(r, data, keepStack){
+  if(r === 'study' && !currentQueue() && !goalAnswered()){ toast('今天没有要背的词'); return; }
+  if(r !== route && !keepStack){ navStack.push({ r: route, d: routeData }); }
+  routeData = data || {};
+  showRoute(r);
+}
+
+function goBack(){
+  var p = navStack.pop();
+  if(p){ routeData = p.d || {}; showRoute(p.r); }
+  else { routeData = {}; showRoute('home'); }
+}
+
+/* 侧边栏 */
+function openDrawer(){
+  document.getElementById('drawer').className = 'drawer open';
+  document.getElementById('drawerMask').hidden = false;
+}
+function closeDrawer(){
+  document.getElementById('drawer').className = 'drawer';
+  document.getElementById('drawerMask').hidden = true;
+}
+function updateDrawer(){
+  var btns = document.getElementById('drawerNav').getElementsByTagName('button');
+  for(var i = 0; i < btns.length; i++){
+    btns[i].className = (btns[i].getAttribute('data-route') === route) ? 'on' : '';
+  }
+  var b = curBook();
+  var foot = document.getElementById('drawerFoot');
+  if(b){
+    foot.innerHTML = '当前：' + esc(b.name) + '<br>第 ' + (b.round || 1) + ' 轮 · '
+      + roundLearned(b) + ' / ' + b.words.length + ' 词';
+  } else {
+    foot.innerHTML = '还没有词书';
+  }
+}
+window.__setTab = function(t){ navigate(t === 'today' ? 'home' : t); };
+
+/* ---------------- 词书详情 / 单词详情 ---------------- */
+function bookById(id){
+  for(var i = 0; i < S.books.length; i++){ if(S.books[i].id === id){ return S.books[i]; } }
+  return null;
+}
+
+function stripHtml(s){
+  return String(s || '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').trim();
+}
+
+function renderBook(){
+  var b = bookById(routeData.id) || curBook();
+  if(!b){ navigate('books'); return; }
+  if(!routeData.id){ routeData.id = b.id; }
+  var n = unitCount(b);
+  var cur = syncUnit(b);
+  var m = masteredWords(b).length;
+  document.getElementById('bkName').textContent = b.name;
+  document.getElementById('bkMeta').textContent =
+    b.words.length + ' 词 · 第 ' + (b.round || 1) + ' 轮 · ' + n + ' 个单元' +
+    (b.id === S.activeBook ? ' · 当前词书' : '') +
+    (m ? ' · 已标熟 ' + m : '');
+  document.getElementById('bkBar').style.width =
+    (b.words.length ? Math.round(roundLearned(b) * 100 / b.words.length) : 0) + '%';
+  var sa = document.getElementById('btnSetActive');
+  sa.disabled = (b.id === S.activeBook);
+  sa.textContent = (b.id === S.activeBook) ? '当前词书' : '设为当前词书';
+  document.getElementById('unitCount').textContent = n + ' 个单元 · 每单元 ' + UNIT_SIZE + ' 词';
+
+  var sel = (typeof routeData.unit === 'number') ? routeData.unit : -1;
+  var html = '';
+  for(var i = 0; i < n; i++){
+    var st = unitStats(b, i);
+    var cls = 'unit-row' + (i === cur ? ' cur' : '') + (st.left === 0 ? ' done' : '') + (i === sel ? ' open' : '');
+    html += '<li class="' + cls + '" data-unit="' + i + '">'
+      + '<span class="u">单元 ' + (i + 1) + '</span>'
+      + '<span class="c">' + st.learned + ' / ' + st.total + (st.left === 0 ? ' · 已学完' : '') + '</span></li>';
+  }
+  document.getElementById('unitList').innerHTML = html;
+
+  var sec = document.getElementById('unitWordsSec');
+  if(sel >= 0 && sel < n){
+    sec.hidden = false;
+    var ws = unitWords(b, sel);
+    var st2 = unitStats(b, sel);
+    document.getElementById('unitWordsTitle').textContent = '单元 ' + (sel + 1) + ' 词表';
+    document.getElementById('unitWordsMeta').textContent = st2.learned + ' / ' + st2.total;
+    var wh = '';
+    for(var j = 0; j < ws.length; j++){
+      var w = ws[j];
+      var scls = w.mastered ? 'sm' : (w.stage >= 2 ? 's2' : (w.stage === 1 ? 's1' : ''));
+      wh += '<li class="word-row' + (w.mastered ? ' mastered' : '') + '" data-word="' + w.id + '">'
+        + '<span class="s ' + scls + '"></span>'
+        + '<span class="w">' + esc(w.w) + '</span>'
+        + '<span class="d">' + esc(stripHtml(defHtml(w.def))) + '</span></li>';
+    }
+    document.getElementById('wordList').innerHTML = wh;
+  } else {
+    sec.hidden = true;
+  }
+}
+
+function renderWord(){
+  var w = findWord(routeData.wid);
+  if(!w){ goBack(); return; }
+  document.getElementById('wdWord').textContent = w.w || '';
+  document.getElementById('wdIpa').textContent = w.ipa || '';
+  document.getElementById('wdDef').innerHTML = defHtml(w.def);
+  document.getElementById('wdEx').textContent = w.ex || '';
+  document.getElementById('wdExCn').textContent = w.exCn || '';
+  var stage = w.mastered ? '已标熟' : (w.stage >= 2 ? '本轮通过' : (w.stage === 1 ? '待复习' : '还没学过'));
+  var last = w.lastSeen ? dayStr(new Date(w.lastSeen)) : '—';
+  document.getElementById('wdMeta').innerHTML =
+    '状态：' + stage + '<br>答对 ' + (w.correct || 0) + ' 次 · 答错 ' + (w.wrong || 0) + ' 次 · 模糊 ' + (w.fuzzy || 0) + ' 次<br>上次学习：' + last;
+  document.getElementById('wdMaster').textContent = w.mastered ? '取消标熟' : '标熟';
+}
 
 /* ---------------- CSV ---------------- */
 function parseCSV(text){
@@ -2038,11 +2482,6 @@ window.__importBackup = function(text){ importBackupText(text); };
 window.toast = toast;
 
 /* ---------------- 事件 ---------------- */
-document.getElementById('tabs').addEventListener('click', function(e){
-  var b = e.target.closest ? e.target.closest('button[data-tab]') : null;
-  if(b){ setTab(b.getAttribute('data-tab')); }
-});
-
 document.getElementById('btnSpeak').addEventListener('click', function(){
   var q = currentQueue();
   if(q){ var w = findWord(q.id); if(w){ speak(w.w); } }
@@ -2060,7 +2499,7 @@ document.getElementById('dirSeg').addEventListener('click', function(e){
   save();
   shownId = '';
   renderSet();
-  renderToday();
+  renderHome(); renderStudy();
   toast('卡片方向：' + b.textContent);
 });
 document.getElementById('setSpell').addEventListener('change', function(){
@@ -2068,17 +2507,98 @@ document.getElementById('setSpell').addEventListener('change', function(){
   save();
   shownId = '';
   renderSet();
-  renderToday();
+  renderHome(); renderStudy();
 });
-document.getElementById('btnOk').addEventListener('click', function(){ answer(true); });
-document.getElementById('btnNo').addEventListener('click', function(){ answer(false); });
+document.getElementById('btnOk').addEventListener('click', function(){ answer('ok'); });
+document.getElementById('btnNo').addEventListener('click', function(){ answer('no'); });
+document.getElementById('btnFuzzy').addEventListener('click', function(){ answer('fuzzy'); });
+document.getElementById('btnSkip').addEventListener('click', skipWord);
+document.getElementById('btnDoneBack').addEventListener('click', function(){ goBack(); });
+document.getElementById('btnSpeakEx').addEventListener('click', function(){
+  var q = currentQueue();
+  if(!q){ return; }
+  var w = findWord(q.id);
+  if(w && w.ex){ speak(w.ex); }
+});
+
+/* 顶栏 / 侧边栏 */
+document.getElementById('btnMenu').addEventListener('click', openDrawer);
+document.getElementById('btnBack').addEventListener('click', goBack);
+document.getElementById('drawerMask').addEventListener('click', closeDrawer);
+document.getElementById('drawerNav').addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('button[data-route]') : null;
+  if(!b){ return; }
+  var r = b.getAttribute('data-route');
+  navStack = [];
+  routeData = {};
+  showRoute(r);
+});
+
+/* 词书详情 */
+document.getElementById('btnSetActive').addEventListener('click', function(){
+  var b = bookById(routeData.id) || curBook();
+  if(!b){ return; }
+  S.activeBook = b.id;
+  save();
+  rebuildDaily(false);
+  renderBook();
+  renderHome();
+  renderStudy();
+  renderBooks();
+  toast('当前词书：' + b.name);
+});
+document.getElementById('btnBookDelete').addEventListener('click', function(){
+  var b = bookById(routeData.id) || curBook();
+  if(!b){ return; }
+  Confirm('删除词书《' + b.name + '》？其中的学习记录也会一起删除。', function(){
+    var out = [];
+    for(var j = 0; j < S.books.length; j++){ if(S.books[j].id !== b.id){ out.push(S.books[j]); } }
+    S.books = out;
+    if(S.activeBook === b.id){ S.activeBook = S.books.length ? S.books[0].id : ''; }
+    save();
+    rebuildDaily(false);
+    navStack = [];
+    routeData = {};
+    renderAll();
+    showRoute('books');
+  });
+});
+document.getElementById('unitList').addEventListener('click', function(e){
+  var li = e.target.closest ? e.target.closest('[data-unit]') : null;
+  if(!li){ return; }
+  var u = parseInt(li.getAttribute('data-unit'), 10);
+  routeData.unit = (routeData.unit === u) ? -1 : u;
+  renderBook();
+});
+document.getElementById('wordList').addEventListener('click', function(e){
+  var li = e.target.closest ? e.target.closest('[data-word]') : null;
+  if(!li){ return; }
+  navigate('word', { wid: li.getAttribute('data-word') });
+});
+document.getElementById('wdSay').addEventListener('click', function(){
+  var w = findWord(routeData.wid);
+  if(w){ speak(w.w); }
+});
+document.getElementById('wdMaster').addEventListener('click', function(){
+  var w = findWord(routeData.wid);
+  if(!w){ return; }
+  w.mastered = !w.mastered;
+  if(w.mastered){ w.stage = STAGE_DONE; w.due = 0; w.bad = false; }
+  else { w.stage = 0; w.due = 0; }
+  save();
+  renderWord();
+  renderBook();
+  renderHome();
+  renderStats();
+  toast(w.mastered ? '已标熟 · ' + w.w : '已取消标熟 · ' + w.w);
+});
 document.getElementById('btnRebuild').addEventListener('click', rebuildManual);
 document.getElementById('btnMaster').addEventListener('click', masterWord);
 document.getElementById('builtinBtns').addEventListener('click', function(e){
   var btn = e.target.closest ? e.target.closest('[data-book]') : null;
   if(btn && !btn.disabled){ importBuiltin(btn.getAttribute('data-book')); }
 });
-document.getElementById('btnExtra').addEventListener('click', function(){ setTab('wrong'); });
+document.getElementById('btnExtra').addEventListener('click', function(){ navigate('wrong'); });
 
 document.getElementById('btnImport').addEventListener('click', function(){ pickFile('book'); });
 document.getElementById('btnExport').addEventListener('click', exportBackup);
@@ -2108,11 +2628,7 @@ document.getElementById('bookList').addEventListener('click', function(e){
   }
   var li = e.target.closest ? e.target.closest('li.item') : null;
   if(li){
-    S.activeBook = li.getAttribute('data-id');
-    save();
-    rebuildDaily(false);
-    renderAll();
-    toast('已切换到《' + (curBook() ? curBook().name : '') + '》');
+    navigate('book', { id: li.getAttribute('data-id') });
   }
 });
 
@@ -2159,7 +2675,12 @@ document.getElementById('wrongList').addEventListener('click', function(e){
 
 /* ---------- 目标与奖励页 ---------- */
 document.getElementById('rowOpenGoal').addEventListener('click', openGoal);
-document.getElementById('btnGoal').addEventListener('click', openGoal);
+document.getElementById('btnHomeGoal').addEventListener('click', openGoal);
+document.getElementById('btnStart').addEventListener('click', function(){
+  var b = curBook();
+  if(!b || !b.words.length){ navStack = []; navigate('books'); return; }
+  navigate('study');
+});
 document.getElementById('goalBack').addEventListener('click', closeGoal);
 
 document.getElementById('goalReward').addEventListener('change', function(){
@@ -2284,7 +2805,7 @@ function boot(){
   if(S.daily.day !== todayStr()){ flushDay(); }
   save();
   renderAll();
-  setTab('today');
+  showRoute('home');
   setTimeout(checkGoal, 700);
 }
 boot();
